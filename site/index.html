@@ -20,7 +20,7 @@
  "sameAs":["https://www.instagram.com/houseundermagic/"]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,300..900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300..900;1,300..900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#F6D66B;--ink:#111;--lw:3px;--lh:1.5px;--s:min(48vmin,320px)}
 *{box-sizing:border-box;min-width:0}
@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net.car .info{position:absolute;left:calc(var(--x0) + var(--b) - var(--lh));top:calc(var(--y0) - var(--lh));width:calc(var(--b) + var(--lw));height:calc(var(--b) + var(--lw));border:var(--lw) solid transparent;background:transparent;color:var(--ink);font-family:'Roboto Mono',monospace;opacity:0;transition:opacity .35s;z-index:4;pointer-events:none}
 /* Info box and thumbnail numbers keep the theme's line colour; they switch to white or dark grey only when the photo behind is too close in tone (Danny, 2026-12-25). */
 #net.car .info{color:var(--ink)}#net.car .info>*{transition:opacity .2s,color .25s}#net.car .info>.lt{color:#fff}#net.car .info>.dk{color:#403936}
-#net.car .info.on{opacity:1}#net.car .info.on.swap>*{opacity:0}
+#net.car .info.on{opacity:1}#net.car .info.later{opacity:0!important;transition:opacity .3s}#net.car .info.on.swap>*{opacity:0}
 #net.car .info>*{position:absolute;transition:opacity .2s}
 #net.car .th .thn{position:absolute;left:9%;top:8%;z-index:2;font:400 calc(var(--b)*.12)/1 'Roboto Mono',monospace;color:var(--ink);pointer-events:none}
 #net.car .th .thn.lt{color:#fff}#net.car .th .thn.dk{color:#403936}
@@ -184,6 +184,20 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net.car .big.none img,#net.car .big.none .cnt{display:none}
 #net.car .big .nav{all:unset;position:absolute;top:0;bottom:0;width:50%;z-index:4;cursor:w-resize;display:none}
 #net.car .big .nav.next{right:0;cursor:e-resize}#net.car .big .nav.prev{left:0}
+/* STORY (Danny, 2026-12-26): a link on each project's first slide; it greys the photo and lays the project text over it. */
+#net.car .big .storybtn{all:unset;position:absolute;top:calc(var(--b)*.12);right:calc(var(--b)*.12);z-index:6;cursor:pointer;color:var(--ink);font:400 max(15px,calc(var(--b)*.1))/1.1 var(--acu,'Roboto Mono'),sans-serif;transition:opacity .3s,color .25s}
+#net.car .big .storybtn[hidden]{display:none}
+#net.car .big .storybtn.lt,#net.car.storied .big .storybtn{color:#fff}#net.car .big .storybtn.dk{color:#403936}
+#net.car .big .storybtn:hover,#net.car .big .storybtn:focus-visible{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;outline:0}
+#net.car .big img{transition:filter .5s ease}
+#net.car.storied .big img{filter:grayscale(1) brightness(.42)}
+#net.car .big .story{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18% 12% 12%;overflow-y:auto;color:#fff;text-align:center;opacity:0;transition:opacity .4s ease .1s;cursor:default}
+#net.car .big .story[hidden]{display:flex;visibility:hidden}
+#net.car.storied .big .story{opacity:1;visibility:visible}
+#net.car .big .story .sx{max-width:34em;margin:auto;font:300 max(15px,calc(var(--b)*.085))/1.45 var(--acu,'Roboto Mono'),sans-serif;letter-spacing:.01em}
+#net.car .big .story p{margin:0 0 1em}#net.car .big .story p:last-child{margin:0}
+#net.car.storied .info>*{color:#fff!important}
+#net.car.storied .big .nav,#net.car.storied .big .cnt{display:none}
 #net.car .big.multi .nav{display:block}
 #net.car .big .cnt{position:absolute;right:12px;bottom:12px;z-index:5;font:400 12px/1 'Roboto Mono',monospace;letter-spacing:.08em;color:#fff;background:rgba(17,17,17,.55);padding:5px 7px;pointer-events:none}#net.car .big .cnt:empty{display:none}
 @media (max-width:640px){
@@ -229,7 +243,61 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net .sec:has(.arrow) .stack{font-size:calc(var(--t)*.08)}
 @media (prefers-reduced-motion:reduce){#net .sec .w,#net .sec .w i{transition:none}}
 #net.sparse .tile.blank{visibility:hidden}
-@media (max-width:640px){#net.sparse .tile.blank{display:none}}
+/* ABOUT with studio photos: N / W / S of the HUM box, text to the east (Danny, 2026-12-26). */
+#net.aboutpics{grid-template-columns:repeat(3,var(--t))!important;grid-template-rows:repeat(3,var(--t))!important}
+#net.aboutpics .tile.sec{grid-column:2!important;grid-row:2!important;width:auto!important;justify-self:stretch!important}
+#net.aboutpics .tile.txt{grid-column:3!important;grid-row:2!important}
+#net.aboutpics .tile.pic.about{background:var(--bg) center/cover no-repeat}
+#net.aboutpics .tile.pic[data-s="5"]{grid-column:3;grid-row:2}
+/* ABOUT: the HUM logo dissolves into the studio text, and back (Danny, 2026-12-26). */
+#net.aboutpics .tile.sec{position:relative}
+#net.aboutpics .sec .secname.hum{position:static;width:100%;height:100%;cursor:zoom-out}
+#net .sec .atw{position:absolute;inset:0;display:grid;place-items:center;padding:9%;box-sizing:border-box;pointer-events:none}
+#net .sec .atw .at{display:block;text-align:center;font:700 13px/1.4 var(--acu,'Roboto Mono'),sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink);
+  opacity:0;filter:blur(6px);transform:scale(.96);transition:opacity .4s,filter .4s,transform .4s cubic-bezier(.4,0,.2,1)}
+#net .sec.full .atw .at{opacity:1;filter:none;transform:none;transition:opacity .7s .28s,filter .7s .28s,transform .8s .28s cubic-bezier(.2,.7,.2,1)}
+#net .sec .atw .p{display:block}#net .sec .atw .p+.p{margin-top:.9em}
+#net.aboutpics .sec .stack{transition:opacity .5s .3s,filter .5s .3s,transform .55s .3s cubic-bezier(.2,.7,.2,1)}
+#net.aboutpics .sec.full .secname .stack{opacity:0;filter:blur(8px);transform:scale(1.12);transition:opacity .45s,filter .45s,transform .5s cubic-bezier(.4,0,.2,1)}
+#net.aboutpics .sec.full .w{transform:translate(var(--hx,0),var(--hy,0)) scale(var(--k,1))}
+#net.aboutpics .sec.full .w i{opacity:0}
+#net.aboutpics .sec.full .w b .ga{opacity:1;filter:none;font-weight:900}
+#net.aboutpics .sec.full .w b .gm{opacity:0}
+@media (prefers-reduced-motion:reduce){#net .sec .atw .at,#net.aboutpics .sec .stack{transition:none!important}}
+@media (max-width:640px){#net .sec .atw{padding:7%}#net .sec .atw .at{letter-spacing:0;line-height:1.35}}
+#net .tile.aboutshow{position:relative;overflow:hidden;background:var(--bg)}
+#net .tile.aboutshow i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease-in-out}
+#net .tile.aboutshow i.cur{opacity:1}
+#net.aboutpics .tile[data-s="1"]{grid-column:2;grid-row:1}#net.aboutpics .tile[data-s="3"]{grid-column:1;grid-row:2}#net.aboutpics .tile[data-s="7"]{grid-column:2;grid-row:3}
+@media (max-width:640px){
+  /* Phones: the centre box (which now holds the studio text) is widened so the text stays readable; the four photos become strips around it. */
+  #net.aboutpics{--t:min(calc((100vw - 40px)*.74),calc((100vh - 60px)/2),320px);grid-template-columns:var(--t)!important;grid-template-rows:var(--t) var(--t)!important;place-content:center;padding:0}
+  #net.aboutpics .tile.aboutshow{grid-column:1!important;grid-row:1!important}
+  #net.aboutpics .tile.sec{grid-column:1!important;grid-row:2!important}
+  #net.aboutpics .tile.txt{grid-column:1/-1!important;grid-row:4!important;text-align:center}}
+/* CONTACT (Danny, 2026-12-26): HUM box centred, links around it as plain text, no boxes. */
+#net.plus{--c:clamp(140px,calc(var(--t)*.8),240px);grid-template-columns:var(--c) var(--t) var(--c);grid-template-rows:96px var(--t) 96px}
+#net.plus .tile:not(.sec){border-color:transparent;background:transparent;margin:0;--u:var(--t)}
+#net.plus .tile:not(.sec):hover{background:transparent}
+#net.plus .tile:not(.sec):not(.blank):hover .nm{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+#net.plus .tile.sec{grid-column:2!important;grid-row:2!important}
+/* Tight to the box (Danny): each link hugs the side of the HUM box it sits on. */
+#net.plus{--c:clamp(110px,calc(var(--t)*.6),180px);grid-template-rows:64px var(--t) 64px}
+#net.plus .tile[data-s="1"]{display:flex;flex-direction:row;justify-content:center;align-items:flex-end;padding-bottom:14px}
+#net.plus .tile[data-s="7"]{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;padding-top:14px}
+#net.plus .tile[data-s="3"]{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;padding-right:16px;text-align:right}
+#net.plus .tile[data-s="5"]{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;padding-left:16px;text-align:left}
+#net.plus .tile[data-s="3"] .nm,#net.plus .tile[data-s="5"] .nm{padding:0;white-space:nowrap}
+#net.plus .tile[data-s="7"] .nt{top:12px;transform:none}
+@media (max-width:640px){#net.sparse .tile.blank{display:none}
+  #net.plus{--t:min(42vw,180px);--c:calc((100vw - 16px - var(--t))/2);grid-template-columns:var(--c) var(--t) var(--c);grid-template-rows:56px var(--t) 56px;grid-auto-rows:56px;place-content:center;padding:0}
+  #net.plus .tile[data-s="3"]{padding-right:12px}#net.plus .tile[data-s="5"]{padding-left:12px}#net.plus .tile[data-s="1"]{padding-bottom:10px}#net.plus .tile[data-s="7"]{padding-top:10px}
+  #net.plus .tile.blank{display:block;visibility:hidden}
+  #net.plus .tile.sec{grid-column:2!important;grid-row:2!important;width:var(--t);height:var(--t)}
+  #net.plus .tile:not(.sec){border-color:transparent;background:transparent;margin:0;--u:var(--t)}
+  #net.plus .tile:not(.sec):hover{background:transparent}
+  #net.plus .tile:not(.sec) .nm{padding:0 4px}
+  #net.plus .tile[data-reveal] .nt{left:-20%;right:-20%}}
 
 /* Colour themes (Danny, 2026-12-25). Switch with ?theme=1|2|3 or the buttons bottom left. */
 /* Colour picker (Danny, 2026-12-25): 3x3 matrix. Columns = line/text colour, rows = background,
@@ -345,7 +413,10 @@ html.noshift .f::after{display:none}
 html.acu{--acu:"acumin-variable","Acumin Variable Concept","Acumin Pro",Archivo,sans-serif}
 html.acu .f strong{font-family:var(--acu);font-weight:400;font-size:calc(var(--s)*.105);letter-spacing:0;text-transform:none}
 html.acu #net.car .in-name{font-family:var(--acu);font-weight:400;font-size:calc(var(--b)*.1);text-transform:none;letter-spacing:0}
-html.acu #net.car .in-loc,html.acu #net.car .in-tag,html.acu #net.car .in-year{font-family:var(--acu);font-weight:700;font-size:max(9px,calc(var(--b)*.05));letter-spacing:.04em;text-transform:uppercase}
+html.acu #net.car .in-loc,html.acu #net.car .in-tag,html.acu #net.car .in-year{font-family:var(--acu);font-weight:400;font-size:max(9px,calc(var(--b)*.05));letter-spacing:.04em;text-transform:uppercase}
+/* Phones (Danny, 2026-12-26): the project name clearly larger than the description lines. */
+@media (max-width:640px){html.acu #net.car .in-name{font-size:max(18px,calc(var(--b)*.12))}html.acu #net.car .in-loc,html.acu #net.car .in-tag,html.acu #net.car .in-year{font-size:max(10px,calc(var(--b)*.05))}}
+#net .txt .lead:has(+ .lead2){margin-bottom:1em}.txt .lead2{margin-bottom:0}
 html.acu .txt .lead{font-family:var(--acu);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:max(12px,calc(var(--t)*.046))}
 html.acu #net.car .th .thn{font-family:var(--acu);font-weight:700;letter-spacing:0}
 html.acu #net.nonum .tile .nm{font-family:var(--acu);font-weight:400;letter-spacing:0;font-size:max(14px,calc(var(--u,var(--t))*.08))}
@@ -478,7 +549,7 @@ const slugOf=n=>String(n).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 function parsePartners(txt){return String(txt).split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
   const [name,url]=l.split(/\s*\|\s*/);return url?{name,href:url,ext:true}:{name,info:true}})}
 let POSTS=[
-  {"id": "33-thisbowl", "num": 33, "name": "ThisBowl", "year": "", "loc": "Tribeca New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/33-thisbowl-1.jpg", "img/33-thisbowl-2.jpg"]},
+  {"id": "33-thisbowl", "num": 33, "name": "ThisBowl", "year": "", "loc": "Tribeca New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/33-thisbowl-1.jpg", "img/33-thisbowl-2.jpg"], "story": "inline:Sample story for the demo. A wall-mounted loudspeaker for ThisBowl in Tribeca, cut from solid white oak and angled down toward the dining room so the sound lands where people sit.\n\nDesigned, built and tuned by HUM in Brooklyn. On the live site this text comes from the Story box in HUM Ops."},
   {"id": "32-car-part-time", "num": 32, "name": "Car Part Time", "year": "", "loc": "Brooklyn New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/32-car-part-time-1.jpg", "img/32-car-part-time-2.jpg"]},
   {"id": "31-level-1", "num": 31, "name": "Level 1", "year": "", "loc": "Seattle", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/31-level-1-1.jpg", "img/31-level-1-2.jpg", "img/31-level-1-3.jpg", "img/31-level-1-4.jpg", "img/31-level-1-5.jpg"]},
   {"id": "30-madhappy", "num": 30, "name": "Madhappy", "year": "", "loc": "Malibu California", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/30-madhappy-1.jpg", "img/30-madhappy-2.jpg", "img/30-madhappy-3.jpg"]},
@@ -497,9 +568,12 @@ const faces=[
       {name:'CLIENT PORTAL',info:true},null,
       {name:'ADDRESS',note:'908 Grand Street, Brooklyn NY 11211',reveal:true},null]},
   {k:'left',name:'ABOUT',href:'/about',r:[0,90],items:[],sparse:true,
+    // Studio photos north / west / south of the HUM box (Danny, 2026-12-26); the text stays east.
+    photos:[{s:1,src:'img/about/anika.jpg',alt:'Anika building a speaker cabinet'},{s:3,src:'img/about/charlie.jpg',alt:'Charlie at the CNC in the HUM shop'},{s:7,src:'img/about/dima.jpg',alt:'Dima designing a circuit in the studio'},{s:5,src:'img/about/danny.jpg',pos:'30% center',alt:'Danny and the team on site, fitting out a listening room'}],
+    // The studio text sits inside the centre box in place of the HUM logo; clicking it still returns to the cube (Danny, 2026-12-26).,
     // ABOUT: just the centre box and one wide text box across the bottom; the empty cells show the photo (Danny, 2026-12-24).
     // ABOUT: centre box and text box only; the photo boxes were removed (Danny, 2026-12-25).
-    text:{lead:'WE ARE A PRODUCT + INTERIOR DESIGN STUDIO SPECIALIZING IN BESPOKE AUDIO + ACOUSTICS.'}},
+    text:{lead:'WE ARE A PRODUCT + INTERIOR DESIGN STUDIO SPECIALIZING IN BESPOKE AUDIO + ACOUSTICS.',lead2:'All of our ideas and the objects that come from them are handmade in our New York studio.'}},
   {k:'top',name:'HUM',logo:true,r:[-90,0]},
   {k:'bottom',name:'HUM',logo:true,r:[90,0]}
 ];
@@ -544,9 +618,10 @@ const HUM_REPO=new URLSearchParams(location.search).get('repo')||window.HUM_REPO
 if(HUM_REPO){
   const [own,rep]=HUM_REPO.split('/'),base=window.HUM_REPO_BASE||`https://${own}.github.io/${rep}/`;
   fetch(`https://api.github.com/repos/${own}/${rep}/git/trees/HEAD?recursive=1`).then(r=>r.json()).then(j=>{
-    const by={};
+    const by={},stories={};   // stories: work/<folder>/story.txt, the project's Story text (edited in HUM Ops)
     for(const t of j.tree||[]){
       const lg=t.type==='blob'&&t.path.match(/^partners\/([^/]+)\.(svg|png|webp)$/i);if(lg){LOGOS[slugOf(lg[1])]=base+t.path.split('/').map(encodeURIComponent).join('/');continue}
+      const st=t.type==='blob'&&t.path.match(/^work\/([^/]+)\/story\.txt$/i);if(st){stories[st[1]]=base+t.path.split('/').map(encodeURIComponent).join('/');continue}
       const m=t.type==='blob'&&t.path.match(/^work\/([^/]+)\/([^/]+\.(?:jpe?g|png|webp))$/i);if(!m||/^[_.]/.test(m[1]))continue;
       (by[m[1]]=by[m[1]]||[]).push(t.path);
     }
@@ -556,7 +631,7 @@ if(HUM_REPO){
       // Any " - " part that is a year (2024) or year range (2023-2024) is the year; it's shown, not filterable.
       let nl=f[2].split(/\s+[-–—]\s+/).map(x=>x.trim());const yi=nl.findIndex((x,k)=>k>0&&/^(19|20)\d\d([–—-](19|20)?\d\d)?$/.test(x));
       const year=yi>0?nl.splice(yi,1)[0].replace(/-/,'–'):'';
-      return {id:folder,num:+f[1],name:nl[0],year,loc:(nl[1]||'').trim(),tags:(nl[2]||'').split(/\s*[,/+]\s*/).map(t=>t.trim()).filter(Boolean),thumb:f[3]?f[3]+'% '+f[4]+'%':'50% 35%',slides:files.map(x=>base+x)};
+      return {id:folder,num:+f[1],name:nl[0],year,loc:(nl[1]||'').trim(),tags:(nl[2]||'').split(/\s*[,/+]\s*/).map(t=>t.trim()).filter(Boolean),thumb:f[3]?f[3]+'% '+f[4]+'%':'50% 35%',slides:files.map(x=>base+x),story:stories[folder]||''};
     }).filter(Boolean).sort((a,b)=>b.num-a.num);
     if(l.length){POSTS=l;faces[0].items=l;humSEO()}
   }).catch(()=>{});
@@ -632,7 +707,7 @@ function humSEO(){try{
   const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let box=document.getElementById('seo');if(!box){box=document.createElement('section');box.id='seo';document.body.appendChild(box)}
   const pr=(typeof PARTNERS!=='undefined'?PARTNERS:[]).map(p=>p.name||p).filter(Boolean);
-  box.innerHTML=`<h1>House Under Magic (HUM)</h1><p>We are a product + interior design studio specializing in bespoke audio + acoustics. Brooklyn, New York.</p>
+  box.innerHTML=`<h1>House Under Magic (HUM)</h1><p>We are a product + interior design studio specializing in bespoke audio + acoustics. Brooklyn, New York.</p><p>All of our ideas and the objects that come from them are handmade in our New York studio.</p>
     <h2>Work</h2><ul>${POSTS.map(p=>`<li><h3>HUM ${p.num} · ${e(p.name)}</h3><p>${e([p.loc,(p.tags||[]).join(', '),p.year].filter(Boolean).join(' · '))}</p>${p.slides&&p.slides[0]?`<img src="${e(p.slides[0])}" alt="${e(p.name)}${p.loc?', '+e(p.loc):''}" loading="lazy">`:''}</li>`).join('')}</ul>
     ${pr.length?`<h2>Partners</h2><p>${pr.map(e).join(', ')}</p>`:''}
     <h2>Contact</h2><p><a href="mailto:info@houseundermagic.com">info@houseundermagic.com</a> · 908 Grand Street, Brooklyn NY 11211 · <a href="https://www.instagram.com/houseundermagic/">Instagram</a></p>`;
@@ -682,8 +757,9 @@ let faceRect=null,morphT=0,gooT=0;
 // ("goo") filter, so the letterforms appear to melt from one font into the other.
 function morph(on){
   const sec=net.querySelector('.sec');if(!sec)return;
-  if(!reduce){sec.classList.add('goo');clearTimeout(gooT);gooT=setTimeout(()=>sec.classList.remove('goo'),700)}
+  if(!reduce&&!net.classList.contains('aboutpics')){sec.classList.add('goo');clearTimeout(gooT);gooT=setTimeout(()=>sec.classList.remove('goo'),700)}
   sec.classList.toggle('full',on);
+  if(on&&sec.querySelector('.atw'))fitText();
 }
 // Where each word must sit (and how much bigger) for the three initials to read as one centred HUM.
 // Uses layout offsets, so it is unaffected by the unfold transforms.
@@ -731,9 +807,12 @@ function choose(i){
   // The centre box is the HUM logo (click = back to the cube). Sparse sections place items by box number
   // (list index = box - 1); WORK pages through its projects, 8 per page.
   boxed=!!f.sparse;ORDER=(f.text?[]:[0,1,2,3,5,6,7,8]);PER=ORDER.length;pages=boxed||f.wall||f.orbit?1:Math.max(1,Math.ceil(list.length/PER));
-  const txt=f.text?`<div class="tile txt" data-s="5"${mob.matches?` data-r="${list.length+1}"`:''}><p class="lead">${esc(f.text.lead)}</p>${f.text.foot?`<p class="foot">${esc(f.text.foot)}</p>`:''}</div>`:'';
+  const txt=f.text?`<div class="tile txt" data-s="5"${mob.matches&&!f.photos?` data-r="${list.length+1}"`:''}><p class="lead">${esc(f.text.lead)}</p>${f.text.lead2?`<p class="lead lead2">${esc(f.text.lead2)}</p>`:''}${f.text.foot?`<p class="foot">${esc(f.text.foot)}</p>`:''}</div>`:'';
   net.setAttribute('aria-label',f.name);
   net.style.setProperty('--bgimg',f.bg?`url("${f.bg}")`:'none');net.classList.toggle('hasbg',!!f.bg);net.classList.toggle('sparse',!!f.sparse);net.classList.toggle('nonum',!!f.nonum);net.classList.toggle('textface',!!f.text);
+  // CONTACT on phones (Danny, 2026-12-26): the HUM box centred with the links around it as plain text, no boxes.
+  const plus=!!(f.nonum&&f.sparse);net.classList.toggle('plus',plus);
+  const ap=!!f.photos;net.classList.toggle('aboutpics',ap);   // desktop too (Danny: "contact same")
   const paged=!mob.matches&&pages>1;
   const sec=`<div class="tile sec" data-s="4"${mob.matches?' data-r="0"':''}>${paged?`<button class="arrow" data-act="prev" aria-label="Previous page">&lt;</button>`:''}<button class="secname hum" data-act="fold" aria-label="${f.name}. House Under Magic: back to the cube"><span class="stack" aria-hidden="true"><span class="w"><b><em class="ga">H</em><em class="gm">H</em></b><i>OUSE</i></span><span class="w"><b><em class="ga">U</em><em class="gm">U</em></b><i>NDER</i></span><span class="w"><b><em class="ga">M</em><em class="gm">M</em></b><i>AGIC</i></span></span></button>${paged?`<button class="arrow" data-act="next" aria-label="Next page">&gt;</button><span id="pg"></span>`:''}</div>`;
   net.classList.toggle('wall',!!f.wall);net.classList.toggle('orbit',!!f.orbit);
@@ -748,11 +827,20 @@ function choose(i){
     net.style.setProperty('--cols',cols);net.style.setProperty('--rows',rows);
     net.innerHTML=sec.replace('data-s="4"','data-s="4" data-r="0"')+list.map((it,k)=>`<button class="tile" data-r="${k+1}"></button>`).join('');
     [...net.querySelectorAll('[data-r]:not(.sec)')].forEach((t,k)=>fill(t,list[k],k+1));
-  }else if(mob.matches){
+  }else if(ap){
+    const ph=f.photos.map(x=>`<div class="tile pic about" data-s="${x.s}" role="img" aria-label="${esc(x.alt||'')}" style="background-image:url(&quot;${esc(x.src)}&quot;)"></div>`).join('');
+    const at=`<span class="atw"><span class="at"><span class="p">${esc(f.text.lead)}</span>${f.text.lead2?`<span class="p">${esc(f.text.lead2)}</span>`:''}</span></span>`;
+    // The HUM logo stays and morphs into the studio text (Danny, 2026-12-26). Phones: no photo tiles; the photos
+    // fill the screen behind the box as a fading slideshow instead.
+    // Phones (Danny, 2026-12-26): one square box above the text box plays the photos as a cross-fading slideshow.
+    const show=`<div class="tile pic aboutshow" data-s="1" role="img" aria-label="Studio photos">${f.photos.map((x,k)=>`<i class="${k?'':'cur'}" style="background-image:url(&quot;${esc(x.src)}&quot;);background-position:${x.pos||'center'}"></i>`).join('')}</div>`;
+    net.innerHTML=sec.replace(' data-r="0"','').replace(/(<button class="secname hum"[^>]*>)/,'$1'+at)+(mob.matches?show:ph);
+    if(mob.matches)aboutShow(true);
+  }else if(mob.matches&&!plus){
     net.innerHTML=sec+list.map((it,k)=>`<button class="tile" data-r="${k+1}"></button>`).join('')+txt;
     [...net.querySelectorAll('[data-r]:not(.sec):not(.txt)')].forEach((t,k)=>fill(t,list[k],k+1));
   }else{
-    net.innerHTML=(f.text?[4]:[0,1,2,3,4,5,6,7,8]).map(s=>s===4?sec:`<button class="tile" data-s="${s}"></button>`).join('')+txt;
+    net.innerHTML=(f.text?[4]:[0,1,2,3,4,5,6,7,8]).map(s=>s===4?(plus?sec.replace(' data-r="0"',''):sec):`<button class="tile" data-s="${s}"></button>`).join('')+txt;
     fillPage();
     if(f.pics){const t3=net.querySelector('[data-s="3"]');t3.outerHTML=`<div class="tile pic p3" data-s="3" aria-hidden="true"></div>`;
       net.insertAdjacentHTML('beforeend',`<div class="tile pic p6" data-s="6" aria-hidden="true"></div>`)}
@@ -783,7 +871,15 @@ function back(){
   // The full name shrinks back to HUM first, then the boxes fold in behind it.
   clearTimeout(morphT);const sec=net.querySelector('.sec.full');
   const oW=net.classList.contains('orbit')?(orbitGo(0),reduce?0:450):0;
-  setTimeout(()=>{if(sec){morph(false);setTimeout(foldIn,reduce?0:620)}else foldIn()},oW);
+  aboutShow(false);const mw=net.classList.contains('aboutpics')?760:620;
+  setTimeout(()=>{if(sec){morph(false);setTimeout(foldIn,reduce?0:mw)}else foldIn()},oW);
+}
+// ABOUT on phones: the slideshow box cross-fades through the studio photos.
+let showT=null;
+function aboutShow(on){
+  clearInterval(showT);if(!on||reduce)return;
+  let k=0;showT=setInterval(()=>{const d=net.querySelector('.aboutshow');if(!d){clearInterval(showT);return}
+    const it=d.children;it[k].classList.remove('cur');k=(k+1)%it.length;it[k].classList.add('cur')},4200);
 }
 function foldIn(){
   setTiles(false);
@@ -810,7 +906,14 @@ function inkL(){const m=getComputedStyle(document.getElementById('themes')).colo
 // sampled pixel under it (el._px). retone() scores a colour by the share of those pixels it reaches a 3:1 contrast
 // against; the theme ink is kept if it scores 90%+, otherwise the best of ink, white and dark grey is used.
 const DKL=relL(0x40)*.2126+relL(0x39)*.7152+relL(0x36)*.0722;
-function retone(el){const px=el._px;if(!px)return;const ink=inkL();el.classList.remove('lt','dk');
+// WORK info stack (Danny, 2026-12-26): one colour for every line, chosen so the weakest line still reads.
+function retoneInfo(box){const ls=[...box.children].filter(c=>c.textContent&&c._px);if(!ls.length)return;
+  const ink=inkL(),sc=(c,px)=>{let n=0;for(const v of px)if(cr(c,v)>=(c>v?4.5:3))n++;return n/px.length};
+  const worst=c=>Math.min(...ls.map(l=>sc(c,l._px))),si=worst(ink),sw=worst(1),sd=worst(DKL);
+  const cls=si>=.85||Math.max(sw,sd)<=si+.08?'':sw>=sd?'lt':'dk';
+  [...box.children].forEach(l=>{l.classList.remove('lt','dk');if(cls)l.classList.add(cls)})}
+function retone(el){if(el.parentElement&&el.parentElement.classList.contains('info')){retoneInfo(el.parentElement);return}
+  const px=el._px;if(!px)return;const ink=inkL();el.classList.remove('lt','dk');
   // Light text on a darker pixel needs 4.5:1, dark text on a lighter one 3:1. The ratio formula underrates dark-on-mid-tone,
   // and white on mid-tones looks weak.
   const sc=c=>{let n=0;for(const v of px)if(cr(c,v)>=(c>v?4.5:3))n++;return n/px.length};
@@ -828,7 +931,11 @@ function samplePx(src,fx,fy,fw,fh,cb){const key=[src,fx,fy,fw,fh].map(v=>typeof 
     pxCache.set(key,px);cb(px)}catch(e){}};im.src=src}
 // Sample exactly what sits under an element's text: the union of its children's boxes (or its own box),
 // mapped onto the source image through the given geometry {x,y,w,h} (the image's rendered box on screen).
-function textRect(el){const rs=[...(el.children.length?el.children:[el])].map(c=>c.getBoundingClientRect()).filter(r=>r.width&&r.height);
+function textRect(el){
+  // The glyphs' own boxes (a Range over the text), not the element's box: the info lines are full-width spans,
+  // and sampling their whole width picked up photo far to the right of the words.
+  const rg=document.createRange();rg.selectNodeContents(el);let rs=[...rg.getClientRects()].filter(r=>r.width&&r.height);
+  if(!rs.length)rs=[...(el.children.length?el.children:[el])].map(c=>c.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;return {l:Math.min(...rs.map(r=>r.left)),t:Math.min(...rs.map(r=>r.top)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}}
 function toneUnder(el,src,g){const t=textRect(el);if(!t)return;const c=v=>Math.max(0,Math.min(1,v));
   const fx=c((t.l-g.x)/g.w),fy=c((t.t-g.y)/g.h),fw=Math.max(.01,c((t.r-g.x)/g.w)-fx),fh=Math.max(.01,c((t.b-g.y)/g.h)-fy);
@@ -837,14 +944,22 @@ function toneUnder(el,src,g){const t=textRect(el);if(!t)return;const c=v=>Math.m
 function tone(box,src){const big=net.querySelector('.big');if(!big)return;const r=big.getBoundingClientRect(),A=4/3;
   let w=r.width,h=r.width*A;if(h<r.height){h=r.height;w=h/A}
   // Each line (name, location, tags) is checked on its own, so a line over a bright patch and one over a dark patch both read.
-  const g={x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};[...box.children].forEach(c=>{if(c.textContent)toneUnder(c,src,g)})}
+  const g={x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};[...box.children].forEach(c=>{if(c.textContent)toneUnder(c,src,g)});
+  const sb=big.querySelector('.storybtn');if(sb&&!sb.hidden){storyAlign();toneUnder(sb,src,g)}}
+// Story sits on the same line as the project title (Danny), at the title's size.
+function storyAlign(){const n=net.querySelector('.info .in-name'),big=net.querySelector('.big'),b=big&&big.querySelector('.storybtn');if(!n||!b||b.hidden)return;
+  const cs=getComputedStyle(n);b.style.fontSize=cs.fontSize;b.style.lineHeight=cs.lineHeight;
+  const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getClientRects()[0]||n.getBoundingClientRect(),R=big.getBoundingClientRect(),h=b.getBoundingClientRect().height;
+  if(r.height)b.style.top=Math.max(4,r.top-R.top+(r.height-h)/2)+'px'}
+addEventListener('resize',()=>setTimeout(storyAlign,250));
 // Thumbnail numbers: the slide is drawn at 175% of the thumbnail's width, positioned by its crop (thumb).
 function thTone(){net.querySelectorAll('.th').forEach(b=>{const n=b.querySelector('.thn'),p=list[+b.dataset.k];if(!n||!p||b.hidden)return;
   const r=b.getBoundingClientRect();if(!r.width)return;const [qx,qy]=(p.thumb||'50% 35%').split(/\s+/).map(v=>parseFloat(v)/100),w=r.width*1.75,h=w*4/3;
   toneUnder(n,p.slides[0],{x:r.left+(r.width-w)*qx,y:r.top+(r.height-h)*qy,w,h})})}
 function carInfo(p){
   const box=net.querySelector('.info');if(!box)return;
-  const set=()=>{box.querySelector('.in-name').textContent=p.name||'';box.querySelector('.in-loc').textContent=p.loc||'';box.querySelector('.in-year').textContent=p.year||'';box.querySelector('.in-tag').textContent=(p.tags||[]).join(' / ');box.classList.add('on');box.classList.remove('swap');tone(box,p.slides[carSlide]||p.slides[0])};
+  const set=()=>{box.querySelector('.in-name').textContent=p.name||'';box.querySelector('.in-loc').textContent=p.loc||'';// Year and type share one line, split by /// (Danny, 2026-12-26).
+    box.querySelector('.in-year').textContent=[p.year,(p.tags||[]).join(' / ')].filter(Boolean).join(' /// ');box.querySelector('.in-tag').textContent='';box.classList.add('on');box.classList.remove('swap');tone(box,p.slides[carSlide]||p.slides[0])};
   if(box.classList.contains('on')&&!reduce){box.classList.add('swap');setTimeout(set,220)}else set();
 }
 function carCount(){const c=net.querySelector('.big .cnt'),n=list[carSel].slides.length;if(c)c.textContent=n>1?`${carSlide+1} / ${n}`:'';net.querySelector('.big').classList.toggle('multi',n>1)}
@@ -852,7 +967,9 @@ function carCount(){const c=net.querySelector('.big .cnt'),n=list[carSel].slides
 function carStep(d){
   if(carSel<0)return;const p=list[carSel],n=p.slides.length;if(n<2)return;
   carSlide=(carSlide+d+n)%n;carCount();
-  {const box=net.querySelector('.info');if(box)tone(box,p.slides[carSlide])}
+  // Title and details show on the first slide only (Danny, 2026-12-26).
+  {const box=net.querySelector('.info');if(box)box.classList.toggle('later',carSlide>0)}
+  storySync(p);
   const big=net.querySelector('.big'),img=new Image();img.alt=p.name+', image '+(carSlide+1)+' of '+n;img.src=p.slides[carSlide];
   img.style.opacity='0';big.appendChild(img);img.getBoundingClientRect();
   img.style.transition=reduce?'none':'opacity 380ms';img.style.opacity='1';
@@ -862,13 +979,13 @@ const humMarkup=name=>`<button class="secname hum" data-act="fold" aria-label="$
 function chooseCarousel(f){
   tx=-90;ty=nearest(ry,0);vx=vy=0;faceEl=cube.querySelector('.f.top');
   list=f.items;carSel=-1;carF='ALL';
-  net.setAttribute('aria-label',f.name);net.classList.remove('hasbg','sparse','nonum','textface','wall','orbit');net.classList.add('car');net.style.setProperty('--bgimg','none');
+  net.setAttribute('aria-label',f.name);net.classList.remove('hasbg','sparse','nonum','textface','wall','orbit','plus','aboutpics');net.classList.add('car');net.style.setProperty('--bgimg','none');
   net.innerHTML=`<div class="tile sec">${humMarkup(f.name)}</div>`
     +`<div class="rail" role="listbox" aria-label="Projects">${list.map((p,k)=>`<button class="tile th" role="option" aria-selected="false" data-k="${k}" aria-label="${esc(p.name)}" style="background-image:url(&quot;${esc(encodeURI(p.slides[0]))}&quot;);--tp:${esc(p.thumb||'0% 0%')}">${p.num!=null?`<span class="thn">${esc(p.num)}</span>`:''}</button>`).join('')}</div>`
     +`<div class="flt" role="group" aria-label="Filter projects by type">${FILTERS.map((f,i)=>`<button data-f="${f[0]}" aria-pressed="${i?'false':'true'}"${i?'':' class="on"'}>${f[0]}</button>`).join('')}</div>`
     +`<div class="rbar" aria-hidden="true"><i></i></div>`
     +`<div class="info" aria-live="polite"><span class="in-name"></span><span class="in-loc"></span><span class="in-year"></span><span class="in-tag"></span></div>`
-    +`<div class="big" aria-live="polite"><span class="cnt"></span><button class="nav prev" aria-label="Previous image"></button><button class="nav next" aria-label="Next image"></button></div>`;
+    +`<div class="big" aria-live="polite"><span class="cnt"></span><button class="storybtn" hidden aria-expanded="false">Story</button><div class="story" hidden></div><button class="nav prev" aria-label="Previous image"></button><button class="nav next" aria-label="Next image"></button></div>`;
   tiles=[];humLayout();
   net.querySelector('.rail').addEventListener('scroll',railBar,{passive:true});setTimeout(railBar,50);
   const sec=net.querySelector('.sec'),ths=[...net.querySelectorAll('.th')],big=net.querySelector('.big');
@@ -955,14 +1072,26 @@ function carFilter(f){
   if(empty){carSel=-1;ths.forEach(t=>t.classList.remove('sel'));const i=net.querySelector('.info');if(i)i.classList.remove('on');return}
   if(!vs.includes(carSel))carPick(vs[0]);
 }
+// Story text: fetched once per project, shown as paragraphs (blank line = new paragraph).
+const storyCache={};
+function storySync(p){const big=net.querySelector('.big');if(!big)return;const b=big.querySelector('.storybtn');
+  storyClose();b.hidden=!(p&&p.story&&carSlide===0)}
+function storyClose(){net.classList.remove('storied');const b=net.querySelector('.big .storybtn'),s=net.querySelector('.big .story');
+  if(b){b.textContent='Story';b.setAttribute('aria-expanded','false')}if(s)s.hidden=true}
+function storyOpen(){const p=list[carSel];if(!p||!p.story)return;const big=net.querySelector('.big'),b=big.querySelector('.storybtn'),box=big.querySelector('.story');
+  const show=t=>{if(list[carSel]!==p)return;box.innerHTML='<div class="sx">'+t.trim().split(/\n\s*\n/).map(x=>'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+    box.hidden=false;net.classList.add('storied');b.textContent='Close';b.setAttribute('aria-expanded','true')};
+  if(p.story.startsWith('inline:'))show(p.story.slice(7));   // demo text built into the snapshot
+  else if(storyCache[p.story]!=null)show(storyCache[p.story]);
+  else fetch(p.story,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{storyCache[p.story]=t;if(t.trim())show(t)}).catch(()=>{})}
 function carPick(k){
   const ths=[...net.querySelectorAll('.th')];if(!ths[k]||k===carSel)return;
   const big=net.querySelector('.big'),p=list[k],th=ths[k];
   ths.forEach((t,j)=>{t.classList.toggle('sel',j===k);t.setAttribute('aria-selected',j===k)});
   th.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'});
-  carSel=k;
+  carSel=k;carSlide=0;storySync(p);
   // A copy of the image grows from the thumbnail into the large square, then replaces it.
-  carSlide=0;carCount();carInfo(p);
+  carSlide=0;carCount();{const b=net.querySelector('.info');if(b)b.classList.remove('later')}carInfo(p);
   const img=new Image();img.alt=p.name+', image 1 of '+p.slides.length;img.src=p.slides[0];img.className='grow';
   big.appendChild(img);big.style.visibility='visible';
   const r=th.getBoundingClientRect();
@@ -976,7 +1105,7 @@ let swX=null;
 net.addEventListener('pointerdown',e=>{if(e.target.closest('.big'))swX=e.clientX});
 net.addEventListener('pointerup',e=>{if(swX!==null&&Math.abs(e.clientX-swX)>40){carStep(e.clientX<swX?1:-1);swS=1}swX=null});
 let swS=0;
-function carClose(){
+function carClose(){storyClose();
   folding=true;clearTimeout(morphT);
   const wasDeep=net.classList.contains('deep')&&MODE!=='off';untilt();net.classList.remove('deep');net.classList.add('flat');
   const sec=net.querySelector('.sec'),ths=[...net.querySelectorAll('.th')],big=net.querySelector('.big'),img=big.querySelector('img:last-child');
@@ -1033,6 +1162,9 @@ function fill(t,it,n){
 // ABOUT text box (same size as the ABOUT box, directly below it): the sentence is sized
 // automatically to the largest type that still fits the box, leaving room for the footer line.
 function fitText(){
+  // ABOUT text inside the centre box: the largest size that fits, capped for a calm, small body size.
+  {const a=net.querySelector('.atw .at');if(a){const bx=a.parentElement,cs=getComputedStyle(bx),h=bx.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),w=bx.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    let lo=5,hi=40;for(let k=0;k<12;k++){const m=(lo+hi)/2;a.style.fontSize=m+'px';(a.scrollHeight<=h+1&&a.scrollWidth<=w+1)?lo=m:hi=m}a.style.fontSize=Math.min(lo*(mob.matches?.99:.94),15)+'px'}}
   const el=net.querySelector('.txt .lead');if(!el)return;
   const box=el.parentElement,cs=getComputedStyle(box),foot=box.querySelector('.foot');
   const w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
@@ -1044,6 +1176,7 @@ function fitText(){
   let lo=8,hi=80;
   for(let k=0;k<14;k++){const m=(lo+hi)/2;el.style.fontSize=m+'px';(el.scrollHeight<=h&&el.scrollWidth<=w)?lo=m:hi=m}
   el.style.fontSize=Math.max(12,Math.min(lo*.62,15))+'px'; // a little under the max, for breathing room and legibility
+  box.querySelectorAll('.lead2').forEach(x=>x.style.fontSize=el.style.fontSize);   // second ABOUT line (Danny) matches the first
 }
 addEventListener('resize',()=>{faceRect=null;if(net.classList.contains('on')){fitText();humLayout()}});
 document.fonts&&document.fonts.ready.then(()=>{if(net.classList.contains('on')){fitText();humLayout()}});
@@ -1074,6 +1207,8 @@ net.addEventListener('click',e=>{
   if(act){const a=act.dataset.act;if(a==='fold')back();else turn(a==='next'?1:-1);return}
   const fb=e.target.closest('.flt button');if(fb){carFilter(fb.dataset.f);return}
   const th=e.target.closest('.th');if(th){carPick(+th.dataset.k);return}
+  if(e.target.closest('.big .storybtn')){net.classList.contains('storied')?storyClose():storyOpen();return}
+  if(e.target.closest('.big .story'))return;
   const nv=e.target.closest('.big .nav');if(nv){if(swS){swS=0;return}carStep(nv.classList.contains('next')?1:-1);return}
   const t=e.target.closest('.tile');if(!t||t.classList.contains('sec')||t.classList.contains('txt')||t.disabled)return;
   if(t.dataset.info)return;
@@ -1123,6 +1258,7 @@ cube.addEventListener('focusin',e=>{
 });
 addEventListener('resize',()=>{if(opened)place({left:0,top:0,width:innerWidth,height:innerHeight})});
 addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&net.classList.contains('storied')){storyClose();return}
   if(e.key==='Escape'&&focused!==null)back();
   if(focused!==null&&!opened&&tiles.length&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))turn(e.key==='ArrowRight'?1:-1);
   if(focused!==null&&net.classList.contains('car')&&carSel>=0&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){
