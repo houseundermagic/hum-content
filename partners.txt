@@ -1,0 +1,19 @@
+# HUM partners, one per line, in display order. "Name | https://link" adds a link.
+Madhappy
+Western Acoustics
+ThisBowl
+Sweetgreen
+Animal
+Eavesdrop
+Equinox
+Level 1
+WordPress
+Bandit
+Hypebeast
+Gosh
+Shopify
+Rockefeller Center
+Rule of Thirds
+Avion
+Parlor Coffee
+AirBnB
