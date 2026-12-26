@@ -7,6 +7,7 @@ Animal
 Eavesdrop
 Equinox
 Level 1
+Airbnb
 WordPress
 Bandit
 Hypebeast
@@ -16,4 +17,3 @@ Rockefeller Center
 Rule of Thirds
 Avion
 Parlor Coffee
-AirBnb
