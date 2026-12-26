@@ -5,6 +5,20 @@
 <meta name="description" content="House Under Magic (HUM) is a Brooklyn product and interior design studio specializing in bespoke audio and acoustics.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>House Under Magic</title>
+<link rel="canonical" href="https://www.houseundermagic.com/">
+<meta property="og:site_name" content="House Under Magic">
+<meta property="og:title" content="House Under Magic (HUM)">
+<meta property="og:description" content="Product and interior design studio in Brooklyn, specializing in bespoke audio and acoustics.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.houseundermagic.com/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"House Under Magic","alternateName":"HUM",
+ "url":"https://www.houseundermagic.com/","email":"info@houseundermagic.com",
+ "description":"Product and interior design studio specializing in bespoke audio and acoustics.",
+ "address":{"@type":"PostalAddress","streetAddress":"908 Grand Street","addressLocality":"Brooklyn","addressRegion":"NY","postalCode":"11211","addressCountry":"US"},
+ "sameAs":["https://www.instagram.com/houseundermagic/"]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,300..900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +45,7 @@ a.f:hover,a.f:focus-visible{background-color:rgba(255,255,255,.35)}
 .left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .top{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
 .bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+#seo{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #tilt{position:fixed;top:12px;right:12px;z-index:30;font:300 11px/1 "Roboto Mono",monospace;letter-spacing:.12em;text-transform:uppercase;min-height:32px;padding:0 10px;border:var(--lh) solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
 body:has(#net.on) #tilt{display:none}
 #tilt[hidden]{display:none}
@@ -522,10 +537,10 @@ if(HUM_REPO){
       const year=yi>0?nl.splice(yi,1)[0].replace(/-/,'–'):'';
       return {id:folder,num:+f[1],name:nl[0],year,loc:(nl[1]||'').trim(),tags:(nl[2]||'').split(/\s*[,/+]\s*/).map(t=>t.trim()).filter(Boolean),thumb:f[3]?f[3]+'% '+f[4]+'%':'50% 35%',slides:files.map(x=>base+x)};
     }).filter(Boolean).sort((a,b)=>b.num-a.num);
-    if(l.length){POSTS=l;faces[0].items=l}
+    if(l.length){POSTS=l;faces[0].items=l;humSEO()}
   }).catch(()=>{});
   // Partners list: partners.txt at the top of the repo.
-  fetch(base+'partners.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const l=parsePartners(t);if(l.length){PARTNERS=l;const f=faces.find(x=>x.wall);if(f)f.items=l}}).catch(()=>{});
+  fetch(base+'partners.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const l=parsePartners(t);if(l.length){PARTNERS=l;humSEO();const f=faces.find(x=>x.wall);if(f)f.items=l}}).catch(()=>{});
 }
 // Option B (no script): read the projects straight from Instagram through a Behold.so JSON feed
 // (window.HUM_IG_FEED = 'https://feeds.behold.so/<id>', or ?ig=<url> for testing). Each Instagram post is a
@@ -551,7 +566,7 @@ if(HUM_CONTENT!=='/'&&!HUM_IG_FEED){
     const l=(m.projects||[]).filter(p=>p.slides&&p.slides.length).map(p=>({id:p.id,num:p.num,name:p.name,thumb:p.thumb||'0% 0%',slides:p.slides.map(x=>/^https?:/.test(x)?x:HUM_CONTENT+x)}));
     if(l.length){POSTS=l;faces[0].items=l}
   }).catch(()=>{});
-}else if(window.Static&&window.Static.SQUARESPACE_CONTEXT){
+}else if(!HUM_REPO&&window.Static&&window.Static.SQUARESPACE_CONTEXT){   // the repo wins on the live site
   loadFromSquarespace('/work').then(list=>{if(list.length){POSTS=list;faces[0].items=list}}).catch(()=>{});
 }
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -589,6 +604,25 @@ addEventListener('pointermove',e=>{
   vy=dx*.45;vx=-dy*.45;idle=0;
 });
 addEventListener('pointerup',()=>{dragging=false;stage.classList.remove('drag')});
+
+// Search engines and screen readers: a plain-text copy of the site (studio line, every project, partners), visually hidden,
+// plus the projects as structured data. Rebuilt whenever the repo list or partners.txt loads.
+function humSEO(){try{
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let box=document.getElementById('seo');if(!box){box=document.createElement('section');box.id='seo';document.body.appendChild(box)}
+  const pr=(typeof PARTNERS!=='undefined'?PARTNERS:[]).map(p=>p.name||p).filter(Boolean);
+  box.innerHTML=`<h1>House Under Magic (HUM)</h1><p>We are a product + interior design studio specializing in bespoke audio + acoustics. Brooklyn, New York.</p>
+    <h2>Work</h2><ul>${POSTS.map(p=>`<li><h3>HUM ${p.num} · ${e(p.name)}</h3><p>${e([p.loc,(p.tags||[]).join(', '),p.year].filter(Boolean).join(' · '))}</p>${p.slides&&p.slides[0]?`<img src="${e(p.slides[0])}" alt="${e(p.name)}${p.loc?', '+e(p.loc):''}" loading="lazy">`:''}</li>`).join('')}</ul>
+    ${pr.length?`<h2>Partners</h2><p>${pr.map(e).join(', ')}</p>`:''}
+    <h2>Contact</h2><p><a href="mailto:info@houseundermagic.com">info@houseundermagic.com</a> · 908 Grand Street, Brooklyn NY 11211 · <a href="https://www.instagram.com/houseundermagic/">Instagram</a></p>`;
+  let ld=document.getElementById('seo-ld');if(!ld){ld=document.createElement('script');ld.type='application/ld+json';ld.id='seo-ld';document.head.appendChild(ld)}
+  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList','name':'House Under Magic work',
+    itemListElement:POSTS.map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'CreativeWork',name:p.name,
+      creator:{'@type':'Organization',name:'House Under Magic'},
+      ...(p.loc?{locationCreated:{'@type':'Place',name:p.loc}}:{}),...(p.year?{dateCreated:p.year.slice(0,4)}:{}),
+      ...((p.tags||[]).length?{keywords:p.tags.join(', ')}:{}),...(p.slides&&p.slides[0]?{image:new URL(p.slides[0],location.href).href}:{})}}))});
+}catch(err){}}
+humSEO();
 
 // Phone tilt: always on (Danny, 2026-12-26). Android starts at once; iOS asks once, on the visitor's first tap.
 // If it is refused or unavailable, drag-to-spin carries on and nothing is shown.
