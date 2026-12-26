@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="description" content="House Under Magic (HUM) is a Brooklyn product and interior design studio specializing in bespoke audio and acoustics.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>House Under Magic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,300..900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -235,6 +235,7 @@ body:has(#net.on) #themes{opacity:0;visibility:hidden}
    HUM box + thumbnail column in like a side of the cube beside the flat photo. Toggle: the 3D button on sub pages, or ?depth=0. */
 #depthbtn{all:unset;position:fixed;left:12px;bottom:12px;z-index:50;cursor:pointer;font:400 11px/1 'Roboto Mono',monospace;letter-spacing:.1em;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:4px 0;border-bottom:var(--lh) solid transparent}
 body:has(#net.on) #depthbtn{opacity:.8;visibility:visible}
+#depthbtn[hidden]{display:none!important}
 html.depth #depthbtn{border-bottom-color:var(--ink);opacity:1}
 /* Variations (Danny, 2026-12-26), cycled by the 3D button or ?depth=open|box|corner|tilt|0:
    OPEN   sides still folded 22deg toward you (grids 14deg), like looking into an opened cube
@@ -296,6 +297,9 @@ html.noshift .f::before,html.noshift #net .tile.sec::before,html.noshift #net .t
   background:repeating-linear-gradient(180deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #net .tile.sec{background-color:color-mix(in srgb,var(--bg) 55%,transparent)}
 html.noshift .f::after{display:none}
+/* Phones and tablets (Danny, 2026-12-26): the live warp filter made the colour wash lag, so touch screens get the
+   same drifting gradient and scan lines without the warp and grain. */
+@media (pointer:coarse){.f::before,#net .tile.sec::before{filter:none;-webkit-mask:none;mask:none;clip-path:none;inset:0;opacity:.4}}
 #net.textface{grid-template-columns:repeat(2,var(--t))}
 /* PARTNERS orbit: the HUM box alone in the middle; partner names / logos ride two tilted rings around it.
    Items behind the box sit under it and fade; JS (orbitTick) sets each item's position, scale and depth. */
@@ -313,7 +317,8 @@ html.noshift .f::after{display:none}
 #net.wall .tile.info{cursor:default}
 @media (max-width:640px){#net.wall{--t:calc((100vw - 40px)/2);grid-template-columns:repeat(2,var(--t));grid-auto-rows:var(--t)}}
 #net.textface .tile.sec{grid-column:1;grid-row:1}
-@media (max-width:640px){#net.textface{grid-template-columns:repeat(2,var(--t))}#net.textface .tile.sec{grid-column:1;grid-row:1}#net.textface .tile.txt{grid-column:1/-1;grid-row:2}}
+/* Phones (Danny, 2026-12-26): ABOUT sits in the middle of the screen, the HUM box centred with the text below it. */
+@media (max-width:640px){#net.textface{grid-template-columns:repeat(2,var(--t));place-content:center}#net.textface .tile.sec{grid-column:1/-1;grid-row:1;justify-self:center;width:var(--t)}#net.textface .tile.txt{grid-column:1/-1;grid-row:2;text-align:center}}
 </style>
 </head>
 <body>
@@ -326,7 +331,6 @@ html.noshift .f::after{display:none}
 </main>
 
 <footer>
-  <button id="tilt" hidden>Use phone tilt</button>
   <small id="msg"></small>
 </footer>
 
@@ -343,7 +347,7 @@ html.noshift .f::after{display:none}
   </article>
 </section>
 
-<button id="depthbtn" title="3D on / off">3D</button>
+<button id="depthbtn" title="3D on / off" hidden>3D</button>
 <div id="themes" role="group" aria-label="Colours"><div class="mx" role="group" aria-label="Colour scheme"></div><div class="side"><span class="build">BUILD V.1B2027</span><span class="build">HOUSE UNDER MAGIC / HUM 2027</span></div></div>
 <div id="bgfx" aria-hidden="true"></div>
 <script>
@@ -355,12 +359,17 @@ html.noshift .f::after{display:none}
   for(const [i,b] of [[2,0],[0,2],[0,1]]){const btn=document.createElement('button');btn.dataset.i=i;btn.dataset.b=b;
     btn.style.setProperty('--cb',C[b][1]);btn.style.setProperty('--ci',ink(i,b));btn.setAttribute('aria-label',`${C[i][0]} lines on ${C[b][0]}`);btn.title=btn.getAttribute('aria-label');mx.appendChild(btn)}
   const set=(i,b)=>{root.style.setProperty('--ink',ink(i,b));root.style.setProperty('--bg',C[b][1]);root.style.setProperty('--onlight','#403936');
-    root.style.colorScheme=lum(C[b][1])<.5?'dark':'light';root.classList.toggle('noshift',i===2&&b===0);   // as in Danny's examples: yellow-on-grey is a plain line cube, the other two keep the colour wash
+    root.style.colorScheme=lum(C[b][1])<.5?'dark':'light';root.classList.toggle('noshift',i===2&&b===0);
+    // Paint the phone's status-bar and toolbar areas in the page colour, here and on the Squarespace page that frames the site.
+    {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=C[b][1];
+     document.documentElement.style.background=C[b][1];if(parent!==window)parent.postMessage({hum:'bg',bg:C[b][1]},'*')}   // as in Danny's examples: yellow-on-grey is a plain line cube, the other two keep the colour wash
 mx.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i&&+x.dataset.b===b));if(window.retoneAll)retoneAll()};
   const q=new URLSearchParams(location.search);set(+(q.get('ink')??0)%3,+(q.get('bg')??2)%3);   // default: dark grey on yellow
   mx.addEventListener('click',e=>{const x=e.target.closest('button');if(x)set(+x.dataset.i,+x.dataset.b)});})();
 // Scan-line background is the chosen look (Danny, 2026-12-25): always on.
 document.documentElement.classList.add('bgon');
+// Touch screens don't use the warp filter, so stop its animation too.
+if(matchMedia('(pointer:coarse)').matches)document.querySelectorAll('#warp animate').forEach(x=>x.remove());
 
 
 
@@ -553,35 +562,22 @@ addEventListener('pointermove',e=>{
 });
 addEventListener('pointerup',()=>{dragging=false;stage.classList.remove('drag')});
 
-// Phone tilt. iOS asks permission on a tap; it only works over https on the live site.
+// Phone tilt: always on (Danny, 2026-12-26). Android starts at once; iOS asks once, on the visitor's first tap.
+// If it is refused or unavailable, drag-to-spin carries on and nothing is shown.
 const DOE=window.DeviceOrientationEvent;
-if(DOE&&touch)$('tilt').hidden=false;
 function onTilt(e){
   if(!gyro||focused!==null||e.beta==null)return;
   ty=BASE[1]+Math.max(-60,Math.min(60,e.gamma))*3;
   tx=BASE[0]-Math.max(-45,Math.min(45,e.beta-45))*2;
 }
-$('tilt').onclick=async()=>{
-  try{
-    if(typeof DOE.requestPermission==='function'){
-      const r=await DOE.requestPermission();
-      if(r!=='granted')throw new Error('denied');
-    }
-    let got=false;
-    const probe=e=>{if(e.beta!=null)got=true};
-    addEventListener('deviceorientation',probe);
-    addEventListener('deviceorientation',onTilt);
-    gyro=true;
-    setTimeout(()=>{
-      removeEventListener('deviceorientation',probe);
-      if(!got){gyro=false;msg.textContent='Tilt is blocked in this preview window. It will work on the live https site. Drag to spin for now.'}
-      else msg.textContent='Tilt your phone to turn the cube.';
-    },900);
-  }catch(err){
-    gyro=false;
-    msg.textContent='Tilt is blocked in this preview window. It will work on the live https site. Drag to spin for now.';
-  }
-};
+function startTilt(){gyro=true;addEventListener('deviceorientation',onTilt)}
+if(DOE&&touch){
+  if(typeof DOE.requestPermission==='function'){
+    const ask=()=>{removeEventListener('touchend',ask);removeEventListener('click',ask);
+      DOE.requestPermission().then(r=>{if(r==='granted')startTilt()}).catch(()=>{})};
+    addEventListener('touchend',ask);addEventListener('click',ask);
+  }else startTilt();
+}
 
 // Choosing a side: turn it to the front, then unfold the cube into a 3 x 2 grid.
 // Grid order: item 1, the side itself, item 2 / items 3, 4, 5.
