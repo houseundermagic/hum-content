@@ -599,7 +599,8 @@ function onTilt(e){
   tx=BASE[0]-Math.max(-45,Math.min(45,e.beta-45))*2;
 }
 function startTilt(){gyro=true;addEventListener('deviceorientation',onTilt)}
-if(DOE&&touch){
+// Turned off (Danny, 2026-12-26: works, but annoying to navigate). Change false to true to bring it back.
+if(false&&DOE&&touch){
   if(typeof DOE.requestPermission==='function'){
     const ask=()=>{removeEventListener('touchend',ask);removeEventListener('click',ask);
       DOE.requestPermission().then(r=>{if(r==='granted')startTilt()}).catch(()=>{})};
