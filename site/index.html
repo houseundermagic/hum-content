@@ -219,6 +219,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .f.front::before{animation-delay:-4s}.f.right::before{animation-delay:-9s}.f.back::before{animation-delay:-14s}.f.left::before{animation-delay:-19s}.f.bottom::before{animation-delay:-12s}
 .f .tag,#net .tile.sec>*{position:relative;z-index:1}
 #net .tile.sec>#pg{position:absolute}
+/* The centre box's wash picks up exactly where the cube's HUM face is in the cycle, so the hand-off has no colour jump. */
+#net .tile.sec::before{animation-delay:var(--hd,0s)}
 @keyframes humfx{0%{background-position:0% 0%}50%{background-position:100% 60%}100%{background-position:40% 100%}}
 @media (prefers-reduced-motion:reduce){.f::before,#net .tile.sec::before{animation:none}}
 /* Centre box logo. The button's font size is the HUM size (matches the cube face); .stack holds the
@@ -274,7 +276,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net.aboutpics .tile[data-s="1"]{grid-column:2;grid-row:1}#net.aboutpics .tile[data-s="3"]{grid-column:1;grid-row:2}#net.aboutpics .tile[data-s="7"]{grid-column:2;grid-row:3}
 @media (max-width:640px){
   /* Phones: the centre box (which now holds the studio text) is widened so the text stays readable; the four photos become strips around it. */
-  #net.aboutpics{--t:min(calc((100vw - 40px)*.74),calc((100vh - 40px)/3),320px);grid-template-columns:var(--t)!important;grid-template-rows:var(--t) var(--t) var(--t)!important;place-content:center;padding:0}
+  #net.aboutpics{--t:min(calc((100vw - 40px)*.74),calc((100vh - 72px)/2),320px);--t:min(calc((100vw - 40px)*.74),calc((100dvh - 72px)/2),320px);grid-template-columns:var(--t)!important;grid-template-rows:var(--t) var(--t)!important;place-content:center;padding:0}
   #net.aboutpics .tile.aboutshow{grid-column:1!important;grid-row:1!important}
   #net.aboutpics .tile.sec{grid-column:1!important;grid-row:2!important}
   #net.aboutpics .tile.txt{grid-column:1/-1!important;grid-row:4!important;text-align:center}}
@@ -860,7 +862,7 @@ function choose(i){
   // The phone About slideshow box is not part of the fold: it swings out of the text box once that has landed.
   tiles=[...net.children].filter(t=>t.classList.contains('tile')&&!t.classList.contains('aboutshow'));
   fitText();humLayout();
-  setTimeout(()=>{
+  whenSettled(()=>{
     net.scrollTop=0;
     faceRect=faceEl.getBoundingClientRect();
     for(const t of tiles){t.style.transition='none';t.style.transform=folded(t)}
@@ -871,7 +873,7 @@ function choose(i){
     clearTimeout(morphT);morphT=setTimeout(()=>morph(true),reduce?0:DUR+2*STEP+120);
     setTimeout(()=>{if(focused===i&&!folding)net.classList.add('deep')},reduce?0:DUR+2*STEP+200);
     if(f.orbit)setTimeout(()=>{if(focused===i&&!folding)orbitGo(1)},reduce?0:DUR+200);
-  },reduce?0:700);
+  });
 }
 function back(){
   if(focused===null||folding)return;
@@ -898,8 +900,8 @@ function foldIn(){
   setTimeout(()=>{
     net.classList.remove('on','deep','orbit');stage.classList.remove('hide');
     net.innerHTML='';tiles=[];faceRect=null;folding=false;focused=null;hover=false;
-    // Back to the resting tilt, and straight into the slow idle spin.
-    tx=BASE[0];ty=nearest(ry,BASE[1]);vx=vy=0;idle=91;
+    // Back to the resting tilt, and straight into the slow idle spin, after a short still beat on the HUM face.
+    rx=tx;ry=ty;vx=vy=0;idle=0;setTimeout(()=>{if(focused===null){tx=BASE[0];ty=nearest(ry,BASE[1]);idle=91}},reduce?0:220);
   },DUR+2*STEP);
 }
 
@@ -1001,7 +1003,7 @@ function chooseCarousel(f){
   tiles=[];humLayout();
   net.querySelector('.rail').addEventListener('scroll',railBar,{passive:true});setTimeout(railBar,50);
   const sec=net.querySelector('.sec'),ths=[...net.querySelectorAll('.th')],big=net.querySelector('.big');
-  setTimeout(()=>{
+  whenSettled(()=>{
     faceRect=faceEl.getBoundingClientRect();
     sec.style.transition='none';sec.style.transform=fromRect(sec,faceRect);
     ths.forEach(t=>{t.style.transition='none';t.style.transform=hinge();t.style.opacity='0'});
@@ -1014,7 +1016,7 @@ function chooseCarousel(f){
     // 3. First project grows out; 4. HUM becomes HOUSE UNDER MAGIC.
     setTimeout(()=>{carPick(0);setTimeout(()=>{['.sec','.rail','.rbar'].forEach(q=>{const e=net.querySelector(q);if(e)e.style.transition=''});net.classList.add('deep')},500);setTimeout(thTone,1600)},reduce?0:DUR*.8+Math.min(ths.length,6)*110+380);
     clearTimeout(morphT);morphT=setTimeout(()=>morph(true),reduce?0:DUR+260);
-  },reduce?0:700);
+  });
 }
 // Folded thumbnail: hinged on the edge it unfolds from (top on desktop, left on phones).
 const hinge=()=>mob.matches?'rotateY(90deg)':'rotateX(-90deg)';
@@ -1137,7 +1139,7 @@ function carClose(){storyClose();
     setTimeout(()=>{
       net.classList.remove('on','car','deep','flat');stage.classList.remove('hide');
       net.innerHTML='';tiles=[];faceRect=null;folding=false;focused=null;hover=false;carSel=-1;
-      tx=BASE[0];ty=nearest(ry,BASE[1]);vx=vy=0;idle=91;
+      rx=tx;ry=ty;vx=vy=0;idle=0;setTimeout(()=>{if(focused===null){tx=BASE[0];ty=nearest(ry,BASE[1]);idle=91}},reduce?0:220);
     },reduce?0:s0+DUR);
   },W);
 }
@@ -1280,12 +1282,28 @@ addEventListener('keydown',e=>{
   }
 });
 
+// Open hand-off (Danny, 2026-12-26: no jump between the cube and the box). Waits until the cube has really
+// turned its HUM face to the viewer, snaps the last fraction of a degree, then runs cb in the same frame,
+// so the flat box replaces a face that is exactly where and how big it is.
+function syncWash(){
+  try{const a=faceEl&&faceEl.getAnimations({subtree:true}).find(x=>x.animationName==='humfx');
+    if(a&&a.currentTime!=null)net.style.setProperty('--hd',(-a.currentTime/1000).toFixed(3)+'s')}catch(e){}
+}
+function whenSettled(cb){
+  const t0=performance.now();
+  (function w(){
+    if(reduce||(Math.abs(tx-rx)<.35&&Math.abs(ty-ry)<.35)||performance.now()-t0>2200){
+      rx=tx;ry=ty;cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;cube.getBoundingClientRect();syncWash();cb();
+    }else requestAnimationFrame(w);
+  })();
+}
 function tick(){
   if(mode==='drag'&&!dragging&&focused===null&&!gyro){
     ty+=vy;tx+=vx;vy*=.94;vx*=.94;
     if(Math.abs(vy)<.05&&!reduce&&!hover){idle++;if(idle>90)ty+=.12}
   }
-  const k=reduce?1:.08;
+  const now=performance.now(),dt=Math.min(64,now-(tick.t||now));tick.t=now;
+  const k=reduce?1:1-Math.pow(.92,dt/16.67);   // same feel at 60fps, but frame-rate independent (phones drop frames)
   rx+=(tx-rx)*k;ry+=(ty-ry)*k;
   cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;
   if(projOn)tickProject();
