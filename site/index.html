@@ -265,13 +265,16 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net.aboutpics .sec.full .w b .gm{opacity:0}
 @media (prefers-reduced-motion:reduce){#net .sec .atw .at,#net.aboutpics .sec .stack{transition:none!important}}
 @media (max-width:640px){#net .sec .atw{padding:7%}#net .sec .atw .at{letter-spacing:0;line-height:1.35}}
-#net .tile.aboutshow{position:relative;overflow:hidden;background:var(--bg)}
+#net .tile.aboutshow{position:relative;overflow:hidden;background:var(--bg);transform-origin:50% 100%;transform:perspective(900px) rotateX(-178deg);backface-visibility:hidden;visibility:hidden;
+  transition:transform .6s cubic-bezier(.5,0,.75,0),visibility 0s .6s}
+#net .tile.aboutshow.out{transform:perspective(900px) rotateX(0deg);visibility:visible;transition:transform .75s cubic-bezier(.2,.75,.25,1),visibility 0s}
+@media (prefers-reduced-motion:reduce){#net .tile.aboutshow{transition:none}}
 #net .tile.aboutshow i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease-in-out}
 #net .tile.aboutshow i.cur{opacity:1}
 #net.aboutpics .tile[data-s="1"]{grid-column:2;grid-row:1}#net.aboutpics .tile[data-s="3"]{grid-column:1;grid-row:2}#net.aboutpics .tile[data-s="7"]{grid-column:2;grid-row:3}
 @media (max-width:640px){
   /* Phones: the centre box (which now holds the studio text) is widened so the text stays readable; the four photos become strips around it. */
-  #net.aboutpics{--t:min(calc((100vw - 40px)*.74),calc((100vh - 60px)/2),320px);grid-template-columns:var(--t)!important;grid-template-rows:var(--t) var(--t)!important;place-content:center;padding:0}
+  #net.aboutpics{--t:min(calc((100vw - 40px)*.74),calc((100vh - 40px)/3),320px);grid-template-columns:var(--t)!important;grid-template-rows:var(--t) var(--t) var(--t)!important;place-content:center;padding:0}
   #net.aboutpics .tile.aboutshow{grid-column:1!important;grid-row:1!important}
   #net.aboutpics .tile.sec{grid-column:1!important;grid-row:2!important}
   #net.aboutpics .tile.txt{grid-column:1/-1!important;grid-row:4!important;text-align:center}}
@@ -289,6 +292,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #net.plus .tile[data-s="5"]{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;padding-left:16px;text-align:left}
 #net.plus .tile[data-s="3"] .nm,#net.plus .tile[data-s="5"] .nm{padding:0;white-space:nowrap}
 #net.plus .tile[data-s="7"] .nt{top:12px;transform:none}
+#net.plus .tile[data-s="5"][data-reveal] .nt{left:16px;right:auto;width:max-content;max-width:none;text-align:left;white-space:pre}
 @media (max-width:640px){#net.sparse .tile.blank{display:none}
   #net.plus{--t:min(42vw,180px);--c:calc((100vw - 16px - var(--t))/2);grid-template-columns:var(--c) var(--t) var(--c);grid-template-rows:56px var(--t) 56px;grid-auto-rows:56px;place-content:center;padding:0}
   #net.plus .tile[data-s="3"]{padding-right:12px}#net.plus .tile[data-s="5"]{padding-left:12px}#net.plus .tile[data-s="1"]{padding-bottom:10px}#net.plus .tile[data-s="7"]{padding-top:10px}
@@ -297,7 +301,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   #net.plus .tile:not(.sec){border-color:transparent;background:transparent;margin:0;--u:var(--t)}
   #net.plus .tile:not(.sec):hover{background:transparent}
   #net.plus .tile:not(.sec) .nm{padding:0 4px}
-  #net.plus .tile[data-reveal] .nt{left:-20%;right:-20%}}
+  #net.plus .tile[data-reveal] .nt{left:-20%;right:-20%}
+  #net.plus .tile[data-s="5"][data-reveal] .nt{left:12px;right:auto;white-space:pre-line;max-width:calc(var(--c) - 18px)}}
 
 /* Colour themes (Danny, 2026-12-25). Switch with ?theme=1|2|3 or the buttons bottom left. */
 /* Colour picker (Danny, 2026-12-25): 3x3 matrix. Columns = line/text colour, rows = background,
@@ -422,6 +427,9 @@ html.acu #net.car .th .thn{font-family:var(--acu);font-weight:700;letter-spacing
 html.acu #net.nonum .tile .nm{font-family:var(--acu);font-weight:400;letter-spacing:0;font-size:max(14px,calc(var(--u,var(--t))*.08))}
 html.acu #net.nonum .tile .nt{font-family:var(--acu);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(10px,calc(var(--u,var(--t))*.05))}
 html.acu #net .tile[data-reveal].shown .nt{letter-spacing:.04em}
+/* CONTACT (Danny, 2026-12-26): every label uses the revealed-address style: Bold, small, caps. */
+html.acu #net.nonum .tile .nm{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(10px,calc(var(--u,var(--t))*.05))}
+html.acu #net .tile[data-reveal].shown .nm{letter-spacing:.3em}
 html.acu #net.car .big .cnt{font-family:var(--acu);font-weight:700;letter-spacing:.04em}
 </style>
 </head>
@@ -565,8 +573,9 @@ const faces=[
     // Placed by box number (1–8 around CONTACT); null leaves a box empty.
     items:[null,{name:'EMAIL',href:'mailto:info@houseundermagic.com'},null,
       {name:'SOCIAL',href:'https://www.instagram.com/houseundermagic/',ext:true},
-      {name:'CLIENT PORTAL',info:true},null,
-      {name:'ADDRESS',note:'908 Grand Street, Brooklyn NY 11211',reveal:true},null]},
+      // Danny, 2026-12-26: Address east (box 5), Client portal south (box 7).
+      {name:'ADDRESS',note:'908 Grand Street,\nBrooklyn NY 11211',reveal:true},null,
+      {name:'CLIENT PORTAL',info:true},null]},
   {k:'left',name:'ABOUT',href:'/about',r:[0,90],items:[],sparse:true,
     // Studio photos north / west / south of the HUM box (Danny, 2026-12-26); the text stays east.
     photos:[{s:1,src:'img/about/anika.jpg',alt:'Anika building a speaker cabinet'},{s:3,src:'img/about/charlie.jpg',alt:'Charlie at the CNC in the HUM shop'},{s:7,src:'img/about/dima.jpg',alt:'Dima designing a circuit in the studio'},{s:5,src:'img/about/danny.jpg',pos:'30% center',alt:'Danny and the team on site, fitting out a listening room'}],
@@ -760,6 +769,7 @@ function morph(on){
   if(!reduce&&!net.classList.contains('aboutpics')){sec.classList.add('goo');clearTimeout(gooT);gooT=setTimeout(()=>sec.classList.remove('goo'),700)}
   sec.classList.toggle('full',on);
   if(on&&sec.querySelector('.atw'))fitText();
+  const sh=net.querySelector('.aboutshow');if(sh&&on)sh.classList.add('out');
 }
 // Where each word must sit (and how much bigger) for the three initials to read as one centred HUM.
 // Uses layout offsets, so it is unaffected by the unfold transforms.
@@ -847,7 +857,8 @@ function choose(i){
   }
   if(f.pics&&mob.matches)net.insertAdjacentHTML('beforeend',`<div class="tile pic p3" data-r="${list.length+2}" aria-hidden="true"></div><div class="tile pic p6" data-r="${list.length+3}" aria-hidden="true"></div>`);
   net.style.setProperty('--pic',f.pics?`url("${f.pics}")`:'none');
-  tiles=[...net.children].filter(t=>t.classList.contains('tile'));
+  // The phone About slideshow box is not part of the fold: it swings out of the text box once that has landed.
+  tiles=[...net.children].filter(t=>t.classList.contains('tile')&&!t.classList.contains('aboutshow'));
   fitText();humLayout();
   setTimeout(()=>{
     net.scrollTop=0;
@@ -870,8 +881,9 @@ function back(){
   if(mob.matches&&net.scrollTop>0){net.scrollTo({top:0,behavior:reduce?'auto':'smooth'});setTimeout(()=>{folding=false;back()},reduce?0:400);return}
   // The full name shrinks back to HUM first, then the boxes fold in behind it.
   clearTimeout(morphT);const sec=net.querySelector('.sec.full');
-  const oW=net.classList.contains('orbit')?(orbitGo(0),reduce?0:450):0;
+  let oW=net.classList.contains('orbit')?(orbitGo(0),reduce?0:450):0;
   aboutShow(false);const mw=net.classList.contains('aboutpics')?760:620;
+  const sh=net.querySelector('.aboutshow.out');if(sh){sh.classList.remove('out');oW=reduce?0:700}
   setTimeout(()=>{if(sec){morph(false);setTimeout(foldIn,reduce?0:mw)}else foldIn()},oW);
 }
 // ABOUT on phones: the slideshow box cross-fades through the studio photos.
