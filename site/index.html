@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="House Under Magic (HUM) is a Brooklyn product and interior design studio specializing in bespoke audio and acoustics.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Under Magic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,300..900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F6D66B;--ink:#111;--lw:3px;--lh:1.5px;--s:min(48vmin,320px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;-webkit-tap-highlight-color:transparent}
+header,footer{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px)}
+header span,small{font-size:13px;opacity:.75}
+#stage{position:relative;display:grid;place-items:center;perspective:1500px;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;will-change:transform}
+.f{position:absolute;inset:0;display:flex;text-decoration:none;color:var(--ink);background:transparent;border:var(--lw) solid var(--ink);transform-style:preserve-3d;outline:none;cursor:pointer;transition:background-color .2s}
+.tag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;padding:calc(var(--s)*.06);text-align:center;color:var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f em{font:italic 900 calc(var(--s)*.27)/1 Archivo,sans-serif;letter-spacing:-.03em}
+.f strong{font:400 calc(var(--s)*.09)/1 'Roboto Mono',ui-monospace,monospace;letter-spacing:0}
+.f i{font:600 calc(var(--s)*.055)/1.2 Archivo,sans-serif;font-style:normal;opacity:.8}
+a.f:hover,a.f:focus-visible{background-color:rgba(255,255,255,.35)}
+.logo{cursor:inherit}
+.f:focus-visible{box-shadow:inset 0 0 0 3px var(--ink)}
+.front{transform:translateZ(calc(var(--s)/2))}
+.back{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.right{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.top{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+#tilt{position:fixed;top:12px;right:12px;z-index:30;font:300 11px/1 "Roboto Mono",monospace;letter-spacing:.12em;text-transform:uppercase;min-height:32px;padding:0 10px;border:var(--lh) solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
+body:has(#net.on) #tilt{display:none}
+#tilt[hidden]{display:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#net{position:fixed;inset:0;z-index:4;display:grid;place-content:center;grid-template-columns:repeat(3,var(--t));grid-auto-rows:var(--t);perspective:1600px;visibility:hidden;--t:min(calc((100vw - 32px)/3),calc((100vh - 80px)/3),300px)}
+#net.on{visibility:visible}
+@media (max-width:640px){
+  /* Phones: square boxes throughout (Danny, 2026-12-26), two per row. */
+  #net{grid-template-columns:repeat(2,var(--t));grid-auto-rows:var(--t);place-content:start center;padding:56px 0 40px;overflow-y:auto;--t:min(calc((100vw - 40px)/2),210px)}
+  #net .sec{order:-1;grid-row:span 1}
+}
+.tile{position:relative;display:grid;place-items:center;margin:calc(var(--lw)/-2);border:var(--lw) solid var(--ink);background:var(--bg) center/cover no-repeat;color:var(--ink);font:400 clamp(12px,calc(var(--t)*.055),20px)/1.15 'Roboto Mono',ui-monospace,monospace;letter-spacing:.02em;text-align:center;padding:8px;cursor:pointer;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.tile.sec{cursor:zoom-out}
+.tile:not(.sec):hover,.tile:focus-visible{background-color:color-mix(in srgb,var(--bg) 82%,#fff)}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:-12px}
+#stage.hide #cube{opacity:0}
+/* The centre (HUM) box sits on top, so the other boxes fold out from, and back in behind, it. */
+#net .tile.sec{z-index:2}
+#full{position:fixed;z-index:6;display:grid;place-items:center;text-align:center;color:var(--ink);background:var(--bg);border:var(--lw) solid var(--ink);font:400 clamp(12px,calc(var(--t)*.055),20px)/1.15 'Roboto Mono',ui-monospace,monospace;letter-spacing:.02em;cursor:zoom-out;visibility:hidden;transition:left .6s,top .6s,width .6s,height .6s;transition-timing-function:cubic-bezier(.3,.7,.2,1);--t:min(calc((100vw - 32px)/3),calc((100vh - 80px)/3),300px)}
+#full.on{visibility:visible}
+@media (prefers-reduced-motion:reduce){#full{transition:none}}
+@media (max-width:640px){#full{--t:min(calc(100vw - 40px),420px)}}
+#proj{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 16px 28px;background:var(--bg);font-family:'Roboto Mono',ui-monospace,monospace;overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .4s,visibility 0s .4s;--ps:min(40vh,62vw,400px)}
+#proj.on{visibility:visible;opacity:1;transition:opacity .4s}
+#pstage{flex:none;display:grid;place-items:center;width:100%;height:calc(var(--ps)*1.6);perspective:1800px;touch-action:none;cursor:grab}
+#pstage.drag{cursor:grabbing}
+#pcube{position:relative;width:var(--ps);height:var(--ps);transform-style:preserve-3d}
+#pcube div{position:absolute;inset:0;background:#111 center/cover no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#pcube .front{transform:translateZ(calc(var(--ps)/2))}#pcube .back{transform:rotateY(180deg) translateZ(calc(var(--ps)/2))}
+#pcube .right{transform:rotateY(90deg) translateZ(calc(var(--ps)/2))}#pcube .left{transform:rotateY(-90deg) translateZ(calc(var(--ps)/2))}
+#pcube .top{transform:rotateX(90deg) translateZ(calc(var(--ps)/2))}#pcube .bottom{transform:rotateX(-90deg) translateZ(calc(var(--ps)/2))}
+#pinfo{flex:none;width:min(100%,680px);border:var(--lw) solid var(--ink);padding:20px 24px;background:var(--bg);cursor:default}
+#pinfo h2{margin:0;font:400 clamp(24px,4vw,34px)/1.05 'Roboto Mono',ui-monospace,monospace;letter-spacing:0}
+#pinfo .loc{margin:4px 0 14px;font-weight:400;font-size:17px}
+#pinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px;font-size:15px}
+#pinfo dt{font-weight:400}#pinfo dd{margin:0}
+#pinfo .desc{margin:0;font-size:15px;line-height:1.6;max-width:62ch}
+#pinfo .hint{margin:14px 0 0;font-size:13px;opacity:.7}
+.tile.img{color:#fff;background-color:#111;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.3);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.tile small{display:block;margin-top:6px;font:400 clamp(12px,calc(var(--t)*.045),15px)/1.2 'Roboto Mono',ui-monospace,monospace;opacity:1}
+.tile.img:hover,.tile.img:focus-visible{background-color:#111;filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){#proj,#proj.on{transition:none}}
+#net .tile.sec{display:flex;align-items:center;justify-content:space-between;cursor:default;padding:10px}
+.secname{all:unset;flex:1;text-align:center;cursor:zoom-out;font:400 calc(var(--t)*.09)/1 'Roboto Mono',ui-monospace,monospace;padding:8px 0}
+.secname:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.arrow{flex:none;min-width:44px;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--ink);font:300 max(56px,calc(var(--t)*.34))/.8 'Roboto Mono',monospace;cursor:pointer;transition:transform .15s}
+.arrow:hover{transform:scale(1.15)}
+.arrow:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#pg{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:400 13px/1 'Roboto Mono',monospace}
+.tile.blank{cursor:default}.tile.blank:hover{background-color:var(--bg)}
+#pcube .nophoto{display:grid;place-items:center;background:var(--bg);border:var(--lw) solid var(--ink);font:400 calc(var(--ps)*.09)/1 'Roboto Mono',monospace;color:var(--ink)}
+/* Periodic-table cells */
+.tile.cell{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cell{--u:var(--t)}
+.cell .num{position:absolute;top:calc(var(--u)*.06);left:calc(var(--u)*.07);font:400 max(12px,calc(var(--u)*.065))/1 'Roboto Mono',monospace}
+.cell .tr{position:absolute;top:calc(var(--u)*.06);right:calc(var(--u)*.07);font:400 max(12px,calc(var(--u)*.055))/1 'Roboto Mono',monospace}
+.cell .nm{display:block;padding:0 6px;font:400 max(13px,calc(var(--u)*.068))/1.15 'Roboto Mono',monospace;letter-spacing:.02em}
+.cell .nt{display:block;margin-top:4px;font:300 max(11px,calc(var(--u)*.05))/1.2 'Roboto Mono',monospace;opacity:.85}
+#net .tile.sec>.num{position:absolute;top:calc(var(--t)*.06);left:calc(var(--t)*.07);font:400 max(12px,calc(var(--t)*.065))/1 'Roboto Mono',monospace}
+.secname.cell .num{display:none}
+#net.nonum .num{display:none} /* CONTACT: no box numbers (Danny, 2026-12-25) */
+.secname.cell .nm{font-size:max(18px,calc(var(--t)*.12))}
+#full .cell.big{--u:min(60vmin,520px);position:relative;display:block;width:var(--u);height:var(--u);display:grid;place-content:center;text-align:center}
+
+#net .tile:not(.sec)::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .26s ease}
+#net .tile.fading::after{opacity:1}
+@media (prefers-reduced-motion:reduce){#net .tile::after{transition:none}}
+#net .tile.txt{grid-column:2;grid-row:1;border-color:transparent;background:transparent!important;padding-left:calc(var(--t)*.09)!important;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;cursor:default;padding:calc(var(--t)*.08) calc(var(--t)*.1)}
+#net .tile.txt:hover{background-color:var(--bg)}
+.txt .lead{margin:0;margin-bottom:calc(var(--t)*.08);font:400 max(13px,calc(var(--t)*.05))/1.5 'Roboto Mono',monospace;letter-spacing:.01em;text-wrap:pretty}
+.txt .foot{position:absolute;left:calc(var(--t)*.1);bottom:calc(var(--t)*.08);margin:0;font:400 max(12px,calc(var(--t)*.05))/1.2 'Roboto Mono',monospace;letter-spacing:.04em}
+@media (max-width:640px){#net .tile.txt{grid-column:1/-1;grid-row:auto;padding:20px!important}.txt .foot{left:20px;bottom:20px}}
+/* Section background photo behind the unfolded grid (ABOUT); fades in, tiles stay yellow. */
+#net::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:0;transition:opacity .6s ease .3s}
+#net.on.hasbg::before{opacity:1}
+#net.hasbg .tile{background-color:var(--bg)}
+#net .tile.pic{background:var(--pic) center/100% 200% no-repeat;cursor:default;visibility:visible}
+#net .tile.pic.p3{background-position:50% 0}#net .tile.pic.p6{background-position:50% 100%;grid-column:1;grid-row:3}
+@media (max-width:640px){#net .tile.pic.p6{grid-column:1;grid-row:auto}#net .tile.pic{display:grid}}
+@media (prefers-reduced-motion:reduce){#net::before{transition:none}}
+/* ADDRESS morphs into the street address in place (Danny, 2026-12-25): the label blurs out as the address blurs in. */
+#net .tile[data-reveal] .nm,#net .tile[data-reveal] .nt{transition:opacity .6s cubic-bezier(.5,0,.2,1),filter .6s cubic-bezier(.5,0,.2,1),letter-spacing .6s cubic-bezier(.5,0,.2,1)}
+#net .tile[data-reveal] .nt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:max(12px,calc(var(--u)*.062));line-height:1.35;letter-spacing:.3em;opacity:0;filter:blur(6px)}
+#net .tile[data-reveal].shown .nt{opacity:1;filter:none;letter-spacing:.02em}
+#net .tile[data-reveal].shown .nm{opacity:0;filter:blur(6px);letter-spacing:.3em}
+#net .tile.info{cursor:default}#net .tile.info:hover{background-color:var(--bg)}
+/* HUM logo in the centre box of every sub page: clicking it folds back to the cube. */
+
+
+/* WORK carousel. Desktop: the HUM box in the upper left, a column of square thumbnails below it, and the
+   selected project as a large square to the right (column = 5 boxes tall, image = 5 x 5).
+   Phones: HUM upper left, thumbnails in a row to its right, the large square below. */
+#net.car{display:block;overflow:hidden;--b:min(calc((100vh - 72px)/5),calc((100vw - 64px)/4.75));--x0:calc((100vw - var(--b)*4.75)/2);--y0:calc((100vh - var(--b)*5)/2)}
+#net.car .tile.sec{position:absolute;left:calc(var(--x0) - var(--lh));top:calc(var(--y0) - var(--lh));width:calc(var(--b) + var(--lw));height:calc(var(--b) + var(--lw));margin:0;--t:var(--b);z-index:3}
+#net.car .rail{position:absolute;left:calc(var(--x0) - var(--lh));top:calc(var(--y0) + var(--b) - var(--lh));width:calc(var(--b) + var(--lw));height:calc(var(--b)*4 + var(--lw));display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;perspective:1400px;z-index:2}
+#net.car .rail::-webkit-scrollbar{display:none}
+#net.car .rail{overscroll-behavior:contain}
+/* Scroll indicator (Danny: the project list scrolls vertically): a thin ink track just left of the thumbnails, shown only when the list overflows. */
+#net.car .rbar{position:absolute;left:calc(var(--x0) - 12px);top:calc(var(--y0) + var(--b));width:var(--lh);height:calc(var(--b)*4);background:color-mix(in srgb,var(--ink) 18%,transparent);opacity:0;transition:opacity .4s;z-index:4;cursor:pointer}
+#net.car.on .rbar.on{opacity:1;transition-delay:1s}
+#net.car .rbar i{position:absolute;left:-1px;right:-1px;top:0;background:var(--ink);height:var(--h,30%);transform:translateY(var(--y,0));transition:transform .08s linear}
+#net.car .th{flex:0 0 calc(var(--b) + var(--lw));margin:0;margin-top:calc(var(--lw)*-1);scroll-snap-align:start;background-size:175% auto;background-position:var(--tp,0% 0%);transform-origin:50% 0;padding:0;backface-visibility:visible}
+#net.car .th:first-child{margin-top:0}
+#net.car .th.sel{filter:grayscale(.75)}
+#net.car .th.sel::after{opacity:.42}
+#net.car .th:not(.sel):hover::after{opacity:.15}
+#net.car .big{position:absolute;left:calc(var(--x0) + var(--b) - var(--lh));top:calc(var(--y0) - var(--lh));width:calc(var(--b)*3.75 + var(--lw));height:calc(var(--b)*5 + var(--lw));border:var(--lw) solid var(--ink);background:var(--bg);overflow:hidden;z-index:1}
+#net.car .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+#net.car .big img.grow{z-index:1}
+/* Info box: same size as the HUM box, periodic-cell layout (number top left, name centre, location bottom). */
+#net.car .info{position:absolute;left:calc(var(--x0) + var(--b) - var(--lh));top:calc(var(--y0) - var(--lh));width:calc(var(--b) + var(--lw));height:calc(var(--b) + var(--lw));border:var(--lw) solid transparent;background:transparent;color:var(--ink);font-family:'Roboto Mono',monospace;opacity:0;transition:opacity .35s;z-index:4;pointer-events:none}
+/* Info box and thumbnail numbers keep the theme's line colour; they switch to white or dark grey only when the photo behind is too close in tone (Danny, 2026-12-25). */
+#net.car .info{color:var(--ink)}#net.car .info>*{transition:opacity .2s,color .25s}#net.car .info>.lt{color:#fff}#net.car .info>.dk{color:#403936}
+#net.car .info.on{opacity:1}#net.car .info.on.swap>*{opacity:0}
+#net.car .info>*{position:absolute;transition:opacity .2s}
+#net.car .th .thn{position:absolute;left:9%;top:8%;z-index:2;font:400 calc(var(--b)*.12)/1 'Roboto Mono',monospace;color:var(--ink);pointer-events:none}
+#net.car .th .thn.lt{color:#fff}#net.car .th .thn.dk{color:#403936}
+#net.car .in-name{left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;font-weight:400;font-size:calc(var(--b)*.085);line-height:1.15;text-transform:uppercase;letter-spacing:.02em}
+#net.car .in-tag{right:9%;bottom:9%;left:9%;text-align:right;font-weight:400;font-size:max(10px,calc(var(--b)*.055));letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+#net.car .in-tag:empty,#net.car .in-year:empty,#net.car .in-loc:empty{display:none}
+#net.car .in-year{font-weight:400;font-size:max(10px,calc(var(--b)*.06));letter-spacing:.14em;line-height:1.2}
+/* location + tags stack at the bottom right and wrap without overlapping */
+/* Project text: name, location, tags as one left-aligned stack at the photo's top-left, beside HOUSE UNDER MAGIC (wraps freely, no overlap). */
+#net.car .info{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:calc(var(--b) + var(--lw));width:calc(var(--b)*2);padding:0 calc(var(--b)*.12);gap:.45em;border:0}
+#net.car .info>*{position:static!important;transform:none!important;text-align:left!important;left:auto;right:auto}
+#net.car .info .in-name{font-size:max(12px,calc(var(--b)*.085));margin-bottom:.25em}
+#net.car .in-loc{right:9%;bottom:9%;left:9%;text-align:right;font-weight:400;font-size:max(10px,calc(var(--b)*.06));letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+/* Slides: click the left / right half of the image (or swipe on phones) to step through. */
+/* Type filter: a vertical stack centred in the empty space left of the grid (Danny); a row above the thumbnails on phones. */
+#net.car .flt{position:absolute;left:0;width:calc(var(--x0) - var(--lh));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1.4em;z-index:4;opacity:0;transition:opacity .4s}
+#net.car.on .flt{opacity:1;transition-delay:.9s}
+#net.car .flt button{all:unset;cursor:pointer;font:300 max(10px,calc(var(--b)*.055))/1 'Roboto Mono',monospace;letter-spacing:.14em;color:var(--ink);opacity:.55;padding:2px 0;border-bottom:var(--lh) solid transparent;transition:opacity .2s}
+#net.car .flt button:hover{opacity:.85}#net.car .flt button.on{opacity:1;font-weight:400;border-bottom-color:var(--ink)}
+#net.car .flt button:focus-visible{outline:var(--lh) solid var(--ink);outline-offset:3px}
+#net.car .th[hidden]{display:none}
+#net.car .big.none img,#net.car .big.none .cnt{display:none}
+#net.car .big .nav{all:unset;position:absolute;top:0;bottom:0;width:50%;z-index:4;cursor:w-resize;display:none}
+#net.car .big .nav.next{right:0;cursor:e-resize}#net.car .big .nav.prev{left:0}
+#net.car .big.multi .nav{display:block}
+#net.car .big .cnt{position:absolute;right:12px;bottom:12px;z-index:5;font:400 12px/1 'Roboto Mono',monospace;letter-spacing:.08em;color:#fff;background:rgba(17,17,17,.55);padding:5px 7px;pointer-events:none}#net.car .big .cnt:empty{display:none}
+@media (max-width:640px){
+  #net.car{--b:calc((100vw - 32px)/4);--x0:16px;--y0:max(56px,calc((100vh - var(--b)*19/3)/2));overflow-y:auto}
+  #net.car .info{left:calc(var(--x0) - var(--lh));top:calc(var(--y0) + var(--b) - var(--lh))}
+  #net.car .rbar{display:none}
+  #net.car .flt{left:var(--x0);width:auto;top:calc(var(--y0) - 26px);transform:none;flex-direction:row;gap:1.6em}
+  #net.car .rail{left:calc(var(--x0) + var(--b) - var(--lh));top:calc(var(--y0) - var(--lh));width:calc(var(--b)*3 + var(--lw));height:calc(var(--b) + var(--lw));flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
+  #net.car .th{margin-top:0;margin-left:calc(var(--lw)*-1);transform-origin:0 50%}
+  #net.car .th:first-child{margin-left:0}
+  #net.car .big{left:calc(var(--x0) - var(--lh));top:calc(var(--y0) + var(--b) - var(--lh));width:calc(var(--b)*4 + var(--lw));height:calc(var(--b)*16/3 + var(--lw))}
+}
+/* Every cube face and every centre (HUM) box: a semi-transparent colour wash filling the box,
+   slowly shifting through cyan, magenta, orange, yellow and teal. */
+.f::before,#net .tile.sec::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(125deg,#00A0D7,#E11E78,#FCB040,#FFE24A,#3FB8AF,#00A0D7) 0 0/400% 400%;
+  opacity:.45;animation:humfx 24s ease-in-out infinite alternate;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* Each cube face starts at a different point in the colour cycle. */
+.f.front::before{animation-delay:-4s}.f.right::before{animation-delay:-9s}.f.back::before{animation-delay:-14s}.f.left::before{animation-delay:-19s}.f.bottom::before{animation-delay:-12s}
+.f .tag,#net .tile.sec>*{position:relative;z-index:1}
+#net .tile.sec>#pg{position:absolute}
+@keyframes humfx{0%{background-position:0% 0%}50%{background-position:100% 60%}100%{background-position:40% 100%}}
+@media (prefers-reduced-motion:reduce){.f::before,#net .tile.sec::before{animation:none}}
+/* Centre box logo. The button's font size is the HUM size (matches the cube face); .stack holds the
+   stacked HOUSE / UNDER / MAGIC at a smaller size. In the HUM state each word is moved and scaled so
+   its initial sits in a row spelling HUM, with the rest of the word hidden; .full lets it expand. */
+#net .sec .secname.hum{font:400 calc(var(--t)*.27)/1 'Roboto Mono',ui-monospace,monospace;letter-spacing:.12em;color:var(--ink);display:grid;place-items:center;overflow:visible}
+#net .sec .stack{position:relative;display:flex;flex-direction:column;align-items:flex-start;font-size:calc(var(--t)*.115);line-height:1.12;letter-spacing:.2em}#net .sec .w{margin-right:-.2em}
+#net .sec .w{display:block;white-space:nowrap;transform-origin:0 50%;transform:translate(var(--hx,0),var(--hy,0)) scale(var(--k,1));transition:transform .55s cubic-bezier(.5,0,.2,1)}
+#net .sec .w b{font:inherit;position:relative;display:inline-block}
+#net .sec .w b em{font-style:normal;display:inline-block;transition:opacity .5s,filter .5s,font-weight .5s}
+#net .sec .w b .ga{position:absolute;left:0;bottom:0;font:italic 900 1em/1 Archivo,sans-serif;letter-spacing:-.03em;margin-bottom:.06em}
+#net .sec .w b .gm{opacity:0;filter:blur(.12em)}
+#net .sec.full .w b .ga{opacity:0;filter:blur(.12em);font-weight:400}
+#net .sec.full .w b .gm{opacity:1;filter:none}
+#net .sec.goo .stack{filter:url(#goo)}
+#net .sec .w i{font:inherit;color:var(--ink);opacity:0;transition:opacity .25s}
+#net .sec .w{transition:transform .55s cubic-bezier(.5,0,.2,1),font-stretch .55s cubic-bezier(.5,0,.2,1),letter-spacing .55s}
+#net .sec.full .w{transform:none}
+#net .sec.full .w i{opacity:1;transition:opacity .35s .25s}
+#net .sec .secname.hum:hover .stack{transform:scale(1.04)}#net .sec .stack{transition:transform .2s}
+#net .sec:has(.arrow) .secname.hum{font-size:calc(var(--t)*.17)}
+#net .sec:has(.arrow) .stack{font-size:calc(var(--t)*.08)}
+@media (prefers-reduced-motion:reduce){#net .sec .w,#net .sec .w i{transition:none}}
+#net.sparse .tile.blank{visibility:hidden}
+@media (max-width:640px){#net.sparse .tile.blank{display:none}}
+
+/* Colour themes (Danny, 2026-12-25). Switch with ?theme=1|2|3 or the buttons bottom left. */
+/* Colour picker (Danny, 2026-12-25): 3x3 matrix. Columns = line/text colour, rows = background,
+   each from dark grey #403936, soft white #F9F6EE, yellow #F6D66B. Same colour twice nudges the lines for a subtle contrast. */
+#themes{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:10px;font:400 11px/1 'Roboto Mono',monospace;letter-spacing:.08em;color:var(--ink)}
+#themes .mx{display:grid;grid-template-columns:repeat(3,26px);grid-auto-rows:26px;gap:5px}
+#themes .mx button{position:relative;padding:0;border:1.5px solid var(--ink);background:var(--cb);cursor:pointer}
+#themes .mx button[aria-pressed="true"]{outline:1.5px solid var(--ink);outline-offset:2px}
+#themes .side{display:flex;align-items:center;gap:18px}
+#themes .side button{height:28px;padding:0 8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+#themes .side button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#themes .build{font-size:9px;letter-spacing:.14em;opacity:.8}
+/* picker and build line show on the main cube only */
+#themes{transition:opacity .3s,visibility .3s}
+body:has(#net.on) #themes{opacity:0;visibility:hidden}
+/* DEPTH experiment (Danny, 2026-12-26): sub pages keep some of the cube's 3D. Grid pages settle with the outer boxes
+   still slightly folded toward the viewer (the unfold stops short, like looking into an open cube); WORK swings the
+   HUM box + thumbnail column in like a side of the cube beside the flat photo. Toggle: the 3D button on sub pages, or ?depth=0. */
+#depthbtn{all:unset;position:fixed;left:12px;bottom:12px;z-index:50;cursor:pointer;font:400 11px/1 'Roboto Mono',monospace;letter-spacing:.1em;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:4px 0;border-bottom:var(--lh) solid transparent}
+body:has(#net.on) #depthbtn{opacity:.8;visibility:visible}
+html.depth #depthbtn{border-bottom-color:var(--ink);opacity:1}
+/* Variations (Danny, 2026-12-26), cycled by the 3D button or ?depth=open|box|corner|tilt|0:
+   OPEN   sides still folded 22deg toward you (grids 14deg), like looking into an opened cube
+   BOX    a deeper fold (32 / 26deg) with light and shade on the side faces, like standing inside the cube
+   CORNER the sides fold away from you, like looking at the outside corner of the cube
+   TILT   everything flat, but the whole page tilts gently with the pointer, like the cube on the main page */
+html[data-depth=box] #net.car{--ang:32deg}
+html[data-depth=corner] #net.car{--ang:-24deg}
+/* DECISION (Danny, 2026-12-26): TILT on every sub page, and WORK also gets the CORNER fold. */
+html[data-depth=tilt] #net.car{--ang:-24deg}
+html[data-depth=tilt] #net.car.deep .tile.sec,html[data-depth=tilt] #net.car.deep .rail{filter:brightness(.9)}
+html[data-depth=box] #net.car.deep .tile.sec,html[data-depth=box] #net.car.deep .rail{filter:brightness(.9)}
+html[data-depth=corner] #net.car.deep .tile.sec,html[data-depth=corner] #net.car.deep .rail{filter:brightness(.88)}
+#net .tile:not(.sec):not(.txt){transition-property:transform,box-shadow}
+html[data-depth=box] #net.deep .tile[data-s="0"],html[data-depth=box] #net.deep .tile[data-s="1"],html[data-depth=box] #net.deep .tile[data-s="3"]{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,.14)}
+html[data-depth=box] #net.deep .tile[data-s="5"]:not(.txt),html[data-depth=box] #net.deep .tile[data-s="7"],html[data-depth=box] #net.deep .tile[data-s="8"]{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.1)}
+html[data-depth=box] #net.deep .tile[data-s="2"],html[data-depth=box] #net.deep .tile[data-s="6"]{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.03)}
+html[data-depth=corner] #net.deep .tile:not(.sec):not(.txt):not(.blank){box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.07)}
+#net.tilting{transition:transform .25s linear}
+#depthbtn:focus-visible{outline:var(--lh) solid var(--ink);outline-offset:3px}
+#net.car .tile.sec,#net.car .rail,#net.car .rbar{transition-property:transform,translate,rotate,opacity;translate:0 0 0;rotate:y 0deg}
+html.depth #net.car.deep .tile.sec,html.depth #net.car.deep .rail{translate:calc((var(--b) + var(--lw))/2*(1 - cos(var(--ang)))) 0 calc((var(--b) + var(--lw))/2*sin(var(--ang)));rotate:y var(--ang)}
+html.depth #net.car.deep .rbar{translate:calc((var(--b) + 12px)*(1 - cos(var(--ang)))) 0 calc((var(--b) + 12px)*sin(var(--ang)));rotate:y var(--ang)}
+#net.car{--ang:22deg}
+#net.car.deep .tile.sec,#net.car.deep .rail,#net.car.deep .rbar,#net.car.flat .tile.sec,#net.car.flat .rail,#net.car.flat .rbar{transition:translate 1s cubic-bezier(.3,.7,.2,1),rotate 1s cubic-bezier(.3,.7,.2,1),opacity .4s}
+@media (max-width:640px){
+  /* Phones: no fold on the top row, so the HUM box and thumbnails stay square (Danny); the page tilt still applies. */
+  html.depth #net.car.deep .tile.sec,html.depth #net.car.deep .rail{translate:0 0 0;rotate:x 0deg;filter:none}
+}
+
+/* CRT scan-line background with grit (Danny, 2026-12-25): monochrome lines, grain, flicker, rolling band, glitch tears. Uses each theme's line colour. Toggle with the BG button. */
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;overflow:hidden;color:var(--ink);
+  background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--ink) 13%,transparent) 0 1px,transparent 1px 2px,color-mix(in srgb,var(--ink) 5%,transparent) 2px 3px,transparent 3px 4px)}
+html.bgon #bgfx{opacity:1;animation:flick 7s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}41%{opacity:.82}42%{opacity:1}67%{opacity:.9}67.6%{opacity:1}88%{opacity:.75}88.4%{opacity:1}}
+/* grain: noise in the theme's line colour, jittered every few frames */
+#bgfx::before{content:'';position:absolute;inset:-60px;background:currentColor;opacity:.22;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;animation:grain .5s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-31px,17px)}40%{transform:translate(23px,-41px)}60%{transform:translate(-13px,37px)}80%{transform:translate(43px,9px)}100%{transform:translate(0,0)}}
+/* rolling band */
+#bgfx::after{content:'';position:absolute;left:0;right:0;top:-30%;height:30%;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ink) 9%,transparent) 50%,transparent);animation:roll 11s linear infinite}
+@keyframes roll{to{transform:translateY(440%)}}
+@media (prefers-reduced-motion:reduce){#bgfx::after{display:none}#bgfx::before,html.bgon #bgfx{animation:none}}
+
+
+
+
+/* Plain line cube (no colour wash) for the yellow-on-dark-grey scheme. */
+html.noshift .f::before,html.noshift #net .tile.sec::before,html.noshift #net .tile.sec::after{display:none}
+
+/* Colour wash, analog version (Danny, 2026-12-25): the gradient is warped by a slowly drifting displacement (no flicker),
+   broken up by fine grain, and crossed by faint scan bands. Kept subtly see-through everywhere. */
+/* drawn 24px past the box and clipped back after the warp, so the edges stay straight */
+.f::before,#net .tile.sec::before{filter:url(#warp);opacity:.4;inset:-24px;clip-path:inset(24px);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(#000,#000);-webkit-mask-composite:source-over;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px add,linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7))}
+.f::after,#net .tile.sec::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:1;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#net .tile.sec{background-color:color-mix(in srgb,var(--bg) 55%,transparent)}
+html.noshift .f::after{display:none}
+#net.textface{grid-template-columns:repeat(2,var(--t))}
+/* PARTNERS orbit: the HUM box alone in the middle; partner names / logos ride two tilted rings around it.
+   Items behind the box sit under it and fade; JS (orbitTick) sets each item's position, scale and depth. */
+#net.orbit{grid-template-columns:var(--t);--t:min(26vmin,210px)}
+#net.orbit .orb-i{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;white-space:nowrap;color:var(--ink);text-decoration:none;
+  font:300 max(11px,calc(var(--t)*.07))/1 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:0;pointer-events:auto;will-change:transform,opacity;transform:translate(-50%,-50%)}
+#net.orbit a.orb-i:hover .nm,#net.orbit a.orb-i:focus-visible .nm{border-bottom:var(--lh) solid var(--ink)}
+#net.orbit .orb-i .lg{display:none}
+#net.orbit .orb-i.haslogo .lg{display:block;width:calc(var(--t)*.62);height:calc(var(--t)*.22);background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+#net.orbit .orb-i.haslogo .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:640px){#net.orbit{place-content:center;padding:0;overflow:hidden;--t:min(30vw,150px);grid-template-columns:var(--t);grid-auto-rows:var(--t)}#net.orbit .orb-i{font-size:9px;letter-spacing:.1em}}
+/* PARTNERS wall: a periodic-table grid sized to fit the list (desktop 4-7 columns, phones 2). */
+#net.wall{--t:min(calc((100vw - 96px)/var(--cols)),calc((100vh - 110px)/var(--rows)),230px);grid-template-columns:repeat(var(--cols),var(--t));grid-auto-rows:var(--t)}
+#net.wall .tile.sec{grid-column:auto;grid-row:auto}
+#net.wall .tile.info{cursor:default}
+@media (max-width:640px){#net.wall{--t:calc((100vw - 40px)/2);grid-template-columns:repeat(2,var(--t));grid-auto-rows:var(--t)}}
+#net.textface .tile.sec{grid-column:1;grid-row:1}
+@media (max-width:640px){#net.textface{grid-template-columns:repeat(2,var(--t))}#net.textface .tile.sec{grid-column:1;grid-row:1}#net.textface .tile.txt{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="warp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .045" numOctaves="2" seed="4"><animate attributeName="baseFrequency" dur="40s" values=".012 .045;.016 .035;.012 .045" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="goo"><feGaussianBlur stdDeviation="1.3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/></filter></svg>
+<header>
+</header>
+
+<main id="stage" aria-label="Site navigation cube">
+  <div id="cube"></div>
+</main>
+
+<footer>
+  <button id="tilt" hidden>Use phone tilt</button>
+  <small id="msg"></small>
+</footer>
+
+<section id="net" aria-label="Section"></section>
+<section id="full" aria-live="polite"></section>
+<section id="proj" aria-label="Project">
+  <div id="pstage"><div id="pcube"></div></div>
+  <article id="pinfo">
+    <h2 id="pi-name"></h2>
+    <p class="loc" id="pi-loc"></p>
+    <dl><dt>Completed</dt><dd id="pi-date"></dd><dt>HUM scope</dt><dd id="pi-scope"></dd></dl>
+    <p class="desc" id="pi-desc"></p>
+    <p class="hint">Drag the cube to see every photo. Click the yellow background or press Esc to go back.</p>
+  </article>
+</section>
+
+<button id="depthbtn" title="3D on / off">3D</button>
+<div id="themes" role="group" aria-label="Colours"><div class="mx" role="group" aria-label="Colour scheme"></div><div class="side"><span class="build">BUILD V.1B2027</span><span class="build">HOUSE UNDER MAGIC / HUM 2027</span></div></div>
+<div id="bgfx" aria-hidden="true"></div>
+<script>
+(()=>{const C=[['dark grey','#403936'],['soft white','#F9F6EE'],['yellow','#F6D66B']],root=document.documentElement,mx=document.querySelector('#themes .mx');
+  const lum=h=>{const n=parseInt(h.slice(1),16);return(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255};
+  // same colour for lines and background: shift the lines a little darker (light colours) or lighter (dark grey)
+  const ink=(i,b)=>i!==b?C[i][1]:`color-mix(in srgb,${C[i][1]} 62%,${lum(C[i][1])>.5?'#000':'#fff'})`;
+  // Danny (2026-12-25) narrowed the matrix to three pairings: yellow on dark grey, dark grey on yellow, dark grey on soft white.
+  for(const [i,b] of [[2,0],[0,2],[0,1]]){const btn=document.createElement('button');btn.dataset.i=i;btn.dataset.b=b;
+    btn.style.setProperty('--cb',C[b][1]);btn.style.setProperty('--ci',ink(i,b));btn.setAttribute('aria-label',`${C[i][0]} lines on ${C[b][0]}`);btn.title=btn.getAttribute('aria-label');mx.appendChild(btn)}
+  const set=(i,b)=>{root.style.setProperty('--ink',ink(i,b));root.style.setProperty('--bg',C[b][1]);root.style.setProperty('--onlight','#403936');
+    root.style.colorScheme=lum(C[b][1])<.5?'dark':'light';root.classList.toggle('noshift',i===2&&b===0);   // as in Danny's examples: yellow-on-grey is a plain line cube, the other two keep the colour wash
+mx.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i&&+x.dataset.b===b));if(window.retoneAll)retoneAll()};
+  const q=new URLSearchParams(location.search);set(+(q.get('ink')??0)%3,+(q.get('bg')??2)%3);   // default: dark grey on yellow
+  mx.addEventListener('click',e=>{const x=e.target.closest('button');if(x)set(+x.dataset.i,+x.dataset.b)});})();
+// Scan-line background is the chosen look (Danny, 2026-12-25): always on.
+document.documentElement.classList.add('bgon');
+
+
+
+{
+// ---- Project data ----
+// Prototype: sample data (Cannonball is real; HUM 02-32 are stand-ins to test 30+ projects).
+// Live site: the same list is read from the Squarespace "Work" blog collection by loadFromSquarespace(),
+// so adding a project = publishing a new post there. No code changes needed.
+let PROJECTS=[{id:'cannonball',name:'CANNONBALL',loc:'Seattle, Washington',short:'Seattle, WA',date:'To come',scope:'To come',desc:'Project description to come.',
+  cover:'img/cb-speaker.jpg',photos:['img/cb-speaker.jpg','img/cb-crowd.jpg','img/cb-construction.jpg','img/cb-three.jpg','img/cb-dj.jpg']}];
+for(let n=2;n<=32;n++)PROJECTS.push({id:'hum-'+n,name:'SAMPLE PROJECT',loc:'Location',short:'Sample',date:'',scope:'Scope',desc:'Sample project, for testing the layout with many projects.',cover:'',photos:[]});
+
+// WORK carousel (test, Danny 2026-12-24): each project is its social post: a set of 3:4 slides (1080 x 1440),
+// the first carrying the label box (number, scope, name, location) in the lower right. The site shows the
+// slides as-is on the right; the carousel thumbnail is the first slide zoomed in, cropped to keep the label
+// out of view. thumb = background-position of that zoomed crop.
+// Snapshot of the hum-content repo (2026-12-25, commit 35effac), shown when the live list can't be loaded (e.g. in a preview).
+// PARTNERS (Danny, 2026-12-26). Built-in snapshot; on the live site the list comes from partners.txt in the
+// hum-content repo (one partner per line, in display order; "Name | https://link" adds a link; # = comment).
+let PARTNERS=parsePartners(`Madhappy
+Western Acoustics
+ThisBowl
+Sweetgreen
+Animal
+Eavesdrop
+Equinox
+Level 1
+Airbnb
+WordPress
+Bandit
+Hypebeast
+Gosh
+Shopify
+Rockefeller Center
+Rule of Thirds
+Avion
+Parlor Coffee`);
+// Partner logos: files in the repo's partners/ folder, named after the partner (madhappy.svg, western-acoustics.png).
+// They are drawn as a mask in the theme's line colour, so every logo matches the palette. No file = the name in text.
+const LOGOS={bandit:'img/partners/bandit.png',level1:'img/partners/level1.png',madhappy:'img/partners/madhappy.png',parlorcoffee:'img/partners/parlorcoffee.png',sweetgreen:'img/partners/sweetgreen.png',westernacoustics:'img/partners/westernacoustics.png'}; // built-in snapshot of the repo's partners/ folder; the live repo list overrides it
+const slugOf=n=>String(n).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'');
+function parsePartners(txt){return String(txt).split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
+  const [name,url]=l.split(/\s*\|\s*/);return url?{name,href:url,ext:true}:{name,info:true}})}
+let POSTS=[
+  {"id": "33-thisbowl", "num": 33, "name": "ThisBowl", "year": "", "loc": "Tribeca New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/33-thisbowl-1.jpg", "img/33-thisbowl-2.jpg"]},
+  {"id": "32-car-part-time", "num": 32, "name": "Car Part Time", "year": "", "loc": "Brooklyn New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/32-car-part-time-1.jpg", "img/32-car-part-time-2.jpg"]},
+  {"id": "31-level-1", "num": 31, "name": "Level 1", "year": "", "loc": "Seattle", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/31-level-1-1.jpg", "img/31-level-1-2.jpg", "img/31-level-1-3.jpg", "img/31-level-1-4.jpg", "img/31-level-1-5.jpg"]},
+  {"id": "30-madhappy", "num": 30, "name": "Madhappy", "year": "", "loc": "Malibu California", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/30-madhappy-1.jpg", "img/30-madhappy-2.jpg", "img/30-madhappy-3.jpg"]},
+  {"id": "29-oddball", "num": 29, "name": "Oddball", "year": "", "loc": "New York", "tags": ["Design", "Sound", "Build"], "thumb": "50% 35%", "slides": ["img/29-oddball-1.jpg", "img/29-oddball-2.jpg", "img/29-oddball-3.jpg", "img/29-oddball-4.jpg", "img/29-oddball-5.jpg"]},
+  {"id": "3-the-mulberry", "num": 3, "name": "The Mulberry", "year": "", "loc": "Nolita New York", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/3-the-mulberry-1.jpg"]},
+  {"id": "2-doris", "num": 2, "name": "Doris", "year": "", "loc": "Brooklyn", "tags": ["Sound"], "thumb": "50% 35%", "slides": ["img/2-doris-1.jpg"]},
+  {"id": "1-eavesdrop", "num": 1, "name": "Eavesdrop", "year": "", "loc": "Greenpoint New York", "tags": ["Interior", "Sound", "Build"], "thumb": "50% 35%", "slides": ["img/1-eavesdrop-1.jpg", "img/1-eavesdrop-2.jpg", "img/1-eavesdrop-3.jpg", "img/1-eavesdrop-4.jpg", "img/1-eavesdrop-5.jpg", "img/1-eavesdrop-6.jpg"]}
+];
+const faces=[
+  {k:'front',name:'WORK',href:'/work',r:[0,0],carousel:true,items:POSTS},
+  {k:'right',name:'PARTNERS',href:'/partners',r:[0,-90],orbit:true,items:PARTNERS},
+  {k:'back',name:'CONTACT',href:'/contact',r:[0,180],sparse:true,nonum:true,
+    // Placed by box number (1–8 around CONTACT); null leaves a box empty.
+    items:[null,{name:'EMAIL',href:'mailto:info@houseundermagic.com'},null,
+      {name:'SOCIAL',href:'https://www.instagram.com/houseundermagic/',ext:true},
+      {name:'CLIENT PORTAL',info:true},null,
+      {name:'ADDRESS',note:'908 Grand Street, Brooklyn NY 11211',reveal:true},null]},
+  {k:'left',name:'ABOUT',href:'/about',r:[0,90],items:[],sparse:true,
+    // ABOUT: just the centre box and one wide text box across the bottom; the empty cells show the photo (Danny, 2026-12-24).
+    // ABOUT: centre box and text box only; the photo boxes were removed (Danny, 2026-12-25).
+    text:{lead:'WE ARE A PRODUCT + INTERIOR DESIGN STUDIO SPECIALIZING IN BESPOKE AUDIO + ACOUSTICS.'}},
+  {k:'top',name:'HUM',logo:true,r:[-90,0]},
+  {k:'bottom',name:'HUM',logo:true,r:[90,0]}
+];
+
+// Squarespace "Work" blog collection -> project list. Each post: title = project name, location field = location,
+// first category = completion date (e.g. "2025"), tags = HUM scope, excerpt = description,
+// thumbnail = cover tile, images in the post body = the project cube's sides (first six).
+// Squarespace serves collections as JSON (?format=json) a page at a time; this follows every page.
+async function loadFromSquarespace(path){
+  const out=[];let next=path+'?format=json';
+  while(next){
+    const j=await (await fetch(next)).json();
+    for(const it of j.items||[])out.push(fromPost(it));
+    const pg=j.pagination;
+    next=pg&&pg.nextPage&&pg.nextPageUrl?pg.nextPageUrl+(pg.nextPageUrl.includes('?')?'&':'?')+'format=json':null;
+  }
+  return out;
+}
+function fromPost(it){
+  const doc=new DOMParser().parseFromString(it.body||'','text/html');
+  const photos=[...doc.querySelectorAll('img')].map(i=>i.getAttribute('data-src')||i.getAttribute('src')).filter(Boolean).map(u=>u.split('?')[0]+'?format=1500w');
+  const loc=(it.location&&it.location.addressTitle)||'';
+  // Carousel post: the thumbnail image IS the social square. Its focal point (set in Squarespace's image editor)
+  // picks the thumbnail crop; kept to the top or left edge so the label box (lower right) never shows.
+  const fp=it.mediaFocalPoint||{x:0,y:0};let tx=Math.round((fp.x||0)*100),ty=Math.round((fp.y||0)*100);if(tx>10&&ty>10)ty=0;
+  if(tx>10&&ty>45)ty=0; // label sits in the lower right of a 3:4 slide
+  if(it.assetUrl)return {id:it.urlId,name:it.title||'',slides:[it.assetUrl+'?format=1500w',...photos],thumb:tx+'% '+ty+'%'};
+  return {id:it.urlId,name:(it.title||'').toUpperCase(),loc,short:loc,date:(it.categories||[])[0]||'',scope:(it.tags||[]).join(', '),
+    desc:new DOMParser().parseFromString(it.excerpt||'','text/html').body.textContent.trim(),
+    cover:it.assetUrl?it.assetUrl+'?format=1000w':photos[0]||'',photos};
+}
+// Content source (Danny, 2026-12-25): projects are managed in Google Drive, one folder per project, and a
+// sync script publishes them to GitHub Pages as work/manifest.json plus resized slides. Set HUM_CONTENT to
+// that address (e.g. window.HUM_CONTENT='https://name.github.io/hum-content/' in a script before this one);
+// ?content=<address> overrides it for testing. Without it, the built-in sample list above is used.
+// Option C (Danny, 2026-12-25: high-res, no script, no third-party feed): the exports live in a GitHub
+// repository, one folder per project under work/ ("work/32 Car Part Time/A.png, A1.png …", slide 1 first,
+// "_" prefix = draft, optional " @x,y" at the end of the folder name = thumbnail crop). The site lists the
+// repo in one request and loads the full-size files from GitHub Pages. window.HUM_REPO = 'owner/repo'
+// (?repo= for testing); window.HUM_REPO_BASE overrides the image address.
+const HUM_REPO=new URLSearchParams(location.search).get('repo')||window.HUM_REPO||'houseundermagic/hum-content';
+if(HUM_REPO){
+  const [own,rep]=HUM_REPO.split('/'),base=window.HUM_REPO_BASE||`https://${own}.github.io/${rep}/`;
+  fetch(`https://api.github.com/repos/${own}/${rep}/git/trees/HEAD?recursive=1`).then(r=>r.json()).then(j=>{
+    const by={};
+    for(const t of j.tree||[]){
+      const lg=t.type==='blob'&&t.path.match(/^partners\/([^/]+)\.(svg|png|webp)$/i);if(lg){LOGOS[slugOf(lg[1])]=base+t.path.split('/').map(encodeURIComponent).join('/');continue}
+      const m=t.type==='blob'&&t.path.match(/^work\/([^/]+)\/([^/]+\.(?:jpe?g|png|webp))$/i);if(!m||/^[_.]/.test(m[1]))continue;
+      (by[m[1]]=by[m[1]]||[]).push(t.path);
+    }
+    const l=Object.entries(by).map(([folder,files])=>{
+      const f=folder.trim().match(/^(\d+)\s+(.+?)(?:\s+@(\d{1,3}),(\d{1,3}))?$/);if(!f)return null;
+      files.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+      // Any " - " part that is a year (2024) or year range (2023-2024) is the year; it's shown, not filterable.
+      let nl=f[2].split(/\s+[-–—]\s+/).map(x=>x.trim());const yi=nl.findIndex((x,k)=>k>0&&/^(19|20)\d\d([–—-](19|20)?\d\d)?$/.test(x));
+      const year=yi>0?nl.splice(yi,1)[0].replace(/-/,'–'):'';
+      return {id:folder,num:+f[1],name:nl[0],year,loc:(nl[1]||'').trim(),tags:(nl[2]||'').split(/\s*[,/+]\s*/).map(t=>t.trim()).filter(Boolean),thumb:f[3]?f[3]+'% '+f[4]+'%':'50% 35%',slides:files.map(x=>base+x)};
+    }).filter(Boolean).sort((a,b)=>b.num-a.num);
+    if(l.length){POSTS=l;faces[0].items=l}
+  }).catch(()=>{});
+  // Partners list: partners.txt at the top of the repo.
+  fetch(base+'partners.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const l=parsePartners(t);if(l.length){PARTNERS=l;const f=faces.find(x=>x.wall);if(f)f.items=l}}).catch(()=>{});
+}
+// Option B (no script): read the projects straight from Instagram through a Behold.so JSON feed
+// (window.HUM_IG_FEED = 'https://feeds.behold.so/<id>', or ?ig=<url> for testing). Each Instagram post is a
+// project: its slides are the carousel images, the first caption line gives the number and name
+// ("32 Car Part Time"). Which posts count (e.g. only captions containing #humwork) is set in Behold.
+const HUM_IG_FEED=new URLSearchParams(location.search).get('ig')||window.HUM_IG_FEED||'';
+if(HUM_IG_FEED){
+  const big=x=>x&&((x.sizes&&(x.sizes.full||x.sizes.large)||{}).mediaUrl||x.mediaUrl);
+  fetch(HUM_IG_FEED).then(r=>r.json()).then(j=>{
+    const l=(j.posts||(Array.isArray(j)?j:[])).filter(p=>p.mediaType!=='VIDEO').map(p=>{
+      const first=String(p.prunedCaption||p.caption||'').split('\n')[0].trim(),m=first.match(/^(\d+)\s*[-–—:]?\s*(.*)$/);
+      const slides=(p.children&&p.children.length?p.children.filter(c=>c.mediaType!=='VIDEO'):[p]).map(big).filter(Boolean);
+      // Optional thumbnail crop at the end of the first line: "@85,30" (percent across, down).
+      let name=(m?m[2]:first),thumb='0% 0%';const c=name.match(/\s*@(\d{1,3}),(\d{1,3})\s*$/);if(c){thumb=c[1]+'% '+c[2]+'%';name=name.slice(0,c.index)}
+      return {id:p.id,num:m?+m[1]:0,name:name||'Project',thumb,slides};
+    }).filter(p=>p.slides.length);
+    if(l.length){POSTS=l;faces[0].items=l}
+  }).catch(()=>{});
+}
+const HUM_CONTENT=(new URLSearchParams(location.search).get('content')||window.HUM_CONTENT||'').replace(/\/?$/,'/');
+if(HUM_CONTENT!=='/'&&!HUM_IG_FEED){
+  fetch(HUM_CONTENT+'work/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
+    const l=(m.projects||[]).filter(p=>p.slides&&p.slides.length).map(p=>({id:p.id,num:p.num,name:p.name,thumb:p.thumb||'0% 0%',slides:p.slides.map(x=>/^https?:/.test(x)?x:HUM_CONTENT+x)}));
+    if(l.length){POSTS=l;faces[0].items=l}
+  }).catch(()=>{});
+}else if(window.Static&&window.Static.SQUARESPACE_CONTEXT){
+  loadFromSquarespace('/work').then(list=>{if(list.length){POSTS=list;faces[0].items=list}}).catch(()=>{});
+}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Periodic-table-style cell (layout only): number top left, year top right, name in the middle, small note below.
+const yearOf=d=>{const m=String(d||'').match(/\d{4}/);return m?m[0]:''};
+function cell(n,name,tr,note){
+  return `<span class="num">${esc(n)}</span>${tr?`<span class="tr">${esc(tr)}</span>`:''}<span class="nm">${esc(name)}</span>${note?`<span class="nt">${esc(note)}</span>`:''}`;
+}
+const $=id=>document.getElementById(id);
+const cube=$('cube'),stage=$('stage'),msg=$('msg'),full=$('full'),net=$('net');
+cube.innerHTML=faces.map((f,i)=>f.logo
+  ?`<div class="f ${f.k} logo" aria-hidden="true"><span class="tag"><em>${f.name}</em></span></div>`
+  :`<a class="f ${f.k}" href="${f.href}" data-i="${i}"><span class="tag"><strong>${f.name}</strong></span></a>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch=matchMedia('(pointer: coarse)').matches;
+const BASE=[-24,30];
+let rx=BASE[0],ry=BASE[1],tx=rx,ty=ry,vx=0,vy=0;
+let mode='drag',hover=false,focused=null,dragging=false,moved=0,last=null,idle=0,gyro=false;
+
+cube.addEventListener('pointerover',()=>hover=true);
+cube.addEventListener('pointerout',()=>hover=false);
+
+// Drag to spin: drag adds spin with inertia; a tap still opens the face.
+stage.addEventListener('pointerdown',e=>{
+  if(mode!=='drag'||focused!==null)return;
+  dragging=true;moved=0;last=[e.clientX,e.clientY];vx=vy=0;
+  stage.classList.add('drag');
+});
+addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];
+  last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+  ty+=dx*.45;tx-=dy*.45;tx=Math.max(-100,Math.min(100,tx));
+  vy=dx*.45;vx=-dy*.45;idle=0;
+});
+addEventListener('pointerup',()=>{dragging=false;stage.classList.remove('drag')});
+
+// Phone tilt. iOS asks permission on a tap; it only works over https on the live site.
+const DOE=window.DeviceOrientationEvent;
+if(DOE&&touch)$('tilt').hidden=false;
+function onTilt(e){
+  if(!gyro||focused!==null||e.beta==null)return;
+  ty=BASE[1]+Math.max(-60,Math.min(60,e.gamma))*3;
+  tx=BASE[0]-Math.max(-45,Math.min(45,e.beta-45))*2;
+}
+$('tilt').onclick=async()=>{
+  try{
+    if(typeof DOE.requestPermission==='function'){
+      const r=await DOE.requestPermission();
+      if(r!=='granted')throw new Error('denied');
+    }
+    let got=false;
+    const probe=e=>{if(e.beta!=null)got=true};
+    addEventListener('deviceorientation',probe);
+    addEventListener('deviceorientation',onTilt);
+    gyro=true;
+    setTimeout(()=>{
+      removeEventListener('deviceorientation',probe);
+      if(!got){gyro=false;msg.textContent='Tilt is blocked in this preview window. It will work on the live https site. Drag to spin for now.'}
+      else msg.textContent='Tilt your phone to turn the cube.';
+    },900);
+  }catch(err){
+    gyro=false;
+    msg.textContent='Tilt is blocked in this preview window. It will work on the live https site. Drag to spin for now.';
+  }
+};
+
+// Choosing a side: turn it to the front, then unfold the cube into a 3 x 2 grid.
+// Grid order: item 1, the side itself, item 2 / items 3, 4, 5.
+// Each tile starts folded onto the cube's front face and opens out to its place.
+function nearest(cur,t){return t+Math.round((cur-t)/360)*360}
+// 3 x 3: the side sits in the middle (slot 4); edge tiles unfold first, corners second.
+const SLOTS=[[0,0,'rotateX(-90deg) rotateY(90deg)',2],[1,0,'rotateX(-90deg)',1],[2,0,'rotateX(-90deg) rotateY(-90deg)',2],[0,1,'rotateY(90deg)',1],[1,1,'',0],[2,1,'rotateY(-90deg)',1],[0,2,'rotateX(90deg) rotateY(90deg)',2],[1,2,'rotateX(90deg)',1],[2,2,'rotateX(90deg) rotateY(-90deg)',2]];
+const DUR=reduce?0:650,STEP=reduce?0:160,mob=matchMedia('(max-width: 640px)');
+// On phones the grid is one column: the side on top, then every item, each unfolding down from the one above.
+function slot(t){
+  if(t.dataset.r===undefined){const s=+t.dataset.s;return [SLOTS[s][2],SLOTS[s][3],2]}
+  const row=+t.dataset.r,ord=Math.min(row,8);return [row?'rotateX(-90deg)':'',ord,8];
+}
+let faceEl=null,tiles=[],folding=false,opened=null,page=0,pages=1,list=[];
+// The HUM face's rect is measured once, as the grid opens (at exactly -90deg the browser can report it flat).
+let faceRect=null,morphT=0,gooT=0;
+// Font morph: the Archivo HUM and the Roboto Mono letters cross-fade through a blur-and-threshold
+// ("goo") filter, so the letterforms appear to melt from one font into the other.
+function morph(on){
+  const sec=net.querySelector('.sec');if(!sec)return;
+  if(!reduce){sec.classList.add('goo');clearTimeout(gooT);gooT=setTimeout(()=>sec.classList.remove('goo'),700)}
+  sec.classList.toggle('full',on);
+}
+// Where each word must sit (and how much bigger) for the three initials to read as one centred HUM.
+// Uses layout offsets, so it is unaffected by the unfold transforms.
+function humLayout(){
+  const btn=net.querySelector('.secname.hum');if(!btn)return;
+  const st=btn.querySelector('.stack'),ws=[...st.children];
+  const k=parseFloat(getComputedStyle(btn).fontSize)/parseFloat(getComputedStyle(st).fontSize);
+  const bw=ws.map(w=>w.querySelector('.ga').offsetWidth*k),total=bw.reduce((a,b)=>a+b,0);
+  let x=(st.offsetWidth-total)/2;const cy=st.offsetHeight/2;
+  ws.forEach((w,j)=>{w.style.setProperty('--hx',(x-w.offsetLeft)+'px');w.style.setProperty('--hy',(cy-(w.offsetTop+w.offsetHeight/2))+'px');w.style.setProperty('--k',k);x+=bw[j]});
+}
+function folded(t){
+  const fr=faceRect||cube.getBoundingClientRect(),r=t.getBoundingClientRect();
+  const dx=fr.left+fr.width/2-(r.left+r.width/2),dy=fr.top+fr.height/2-(r.top+r.height/2);
+  return `translate(${dx}px,${dy}px) scale(${fr.width/r.width},${fr.height/r.height}) ${slot(t)[0]}`;
+}
+// DEPTH: resting pose of a grid tile, still folded by ANG toward the viewer, hinged on the edge (or corner)
+// it shares with the centre box. Desktop 3x3 only; the centre box stays flat.
+const MODES=['tilt','off','open','box','corner'],GANG={open:14,box:26,corner:-16};
+let MODE='tilt';
+function rest(t){
+  const ANG=GANG[MODE]||0;
+  if(!ANG||t.dataset.s===undefined||mob.matches)return 'none';
+  const s=+t.dataset.s,i=s%3-1,j=Math.floor(s/3)-1;if(!i&&!j)return 'none';
+  const w=t.offsetWidth,h=t.offsetHeight,R=new DOMMatrix().rotate(0,-i*ANG,0).rotate(j*ANG,0,0),
+    p=R.transformPoint(new DOMPoint(-i*w/2,-j*h/2,0)),dx=-i*w/2-p.x,dy=-j*h/2-p.y,dz=-p.z;
+  return `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${dz.toFixed(2)}px) rotateY(${-i*ANG}deg) rotateX(${j*ANG}deg)`;
+}
+function setTiles(open){
+  for(const t of tiles){
+    const [,order,max]=slot(t),step=mob.matches?STEP*.6:STEP,delay=(open?order:max-order)*step;
+    t.style.transition=reduce?'none':`transform ${DUR}ms cubic-bezier(.3,.7,.2,1) ${delay}ms`;
+    t.style.transform=open?rest(t):folded(t);
+  }
+}
+function choose(i){
+  const f=faces[i];focused=i;
+  if(f.carousel){chooseCarousel(f);return}
+  net.classList.remove('car');
+  // Turn the cube so the HUM (top) face looks straight at the viewer, upright; the grid then
+  // unfolds out from behind that face, which becomes the centre box.
+  tx=-90;ty=nearest(ry,0);vx=vy=0;
+  faceEl=cube.querySelector('.f.top');
+  list=f.items;page=0;
+  // The centre box is the HUM logo (click = back to the cube). Sparse sections place items by box number
+  // (list index = box - 1); WORK pages through its projects, 8 per page.
+  boxed=!!f.sparse;ORDER=(f.text?[]:[0,1,2,3,5,6,7,8]);PER=ORDER.length;pages=boxed||f.wall||f.orbit?1:Math.max(1,Math.ceil(list.length/PER));
+  const txt=f.text?`<div class="tile txt" data-s="5"${mob.matches?` data-r="${list.length+1}"`:''}><p class="lead">${esc(f.text.lead)}</p>${f.text.foot?`<p class="foot">${esc(f.text.foot)}</p>`:''}</div>`:'';
+  net.setAttribute('aria-label',f.name);
+  net.style.setProperty('--bgimg',f.bg?`url("${f.bg}")`:'none');net.classList.toggle('hasbg',!!f.bg);net.classList.toggle('sparse',!!f.sparse);net.classList.toggle('nonum',!!f.nonum);net.classList.toggle('textface',!!f.text);
+  const paged=!mob.matches&&pages>1;
+  const sec=`<div class="tile sec" data-s="4"${mob.matches?' data-r="0"':''}>${paged?`<button class="arrow" data-act="prev" aria-label="Previous page">&lt;</button>`:''}<button class="secname hum" data-act="fold" aria-label="${f.name}. House Under Magic: back to the cube"><span class="stack" aria-hidden="true"><span class="w"><b><em class="ga">H</em><em class="gm">H</em></b><i>OUSE</i></span><span class="w"><b><em class="ga">U</em><em class="gm">U</em></b><i>NDER</i></span><span class="w"><b><em class="ga">M</em><em class="gm">M</em></b><i>AGIC</i></span></span></button>${paged?`<button class="arrow" data-act="next" aria-label="Next page">&gt;</button><span id="pg"></span>`:''}</div>`;
+  net.classList.toggle('wall',!!f.wall);net.classList.toggle('orbit',!!f.orbit);
+  if(f.orbit){
+    // PARTNERS orbit (Danny, 2026-12-26): the partners circle the HUM box on two tilted rings, turning opposite ways.
+    net.innerHTML=sec.replace('data-s="4"','data-s="4" data-r="0"')+list.map((it,k)=>{const lg=LOGOS[slugOf(it.name)];
+      return `<${it.href?'a':'span'} class="orb-i${lg?' haslogo':''}" data-k="${k}"${it.href?` href="${esc(it.href)}" target="_blank" rel="noopener"`:''}${lg?` style="--logo:url(&quot;${esc(lg)}&quot;)"`:''}><i class="lg" aria-hidden="true"></i><span class="nm">${esc(it.name)}</span></${it.href?'a':'span'}>`}).join('');
+  }else if(f.wall){
+    // Periodic-table wall: HUM in the first cell, then one numbered cell per partner, filling rows.
+    // Every cell unfolds down from the one before it (data-r order), like the phone column.
+    const n=list.length+1,cols=mob.matches?2:Math.max(4,Math.min(7,Math.ceil(Math.sqrt(n*1.9)))),rows=Math.ceil(n/cols);
+    net.style.setProperty('--cols',cols);net.style.setProperty('--rows',rows);
+    net.innerHTML=sec.replace('data-s="4"','data-s="4" data-r="0"')+list.map((it,k)=>`<button class="tile" data-r="${k+1}"></button>`).join('');
+    [...net.querySelectorAll('[data-r]:not(.sec)')].forEach((t,k)=>fill(t,list[k],k+1));
+  }else if(mob.matches){
+    net.innerHTML=sec+list.map((it,k)=>`<button class="tile" data-r="${k+1}"></button>`).join('')+txt;
+    [...net.querySelectorAll('[data-r]:not(.sec):not(.txt)')].forEach((t,k)=>fill(t,list[k],k+1));
+  }else{
+    net.innerHTML=(f.text?[4]:[0,1,2,3,4,5,6,7,8]).map(s=>s===4?sec:`<button class="tile" data-s="${s}"></button>`).join('')+txt;
+    fillPage();
+    if(f.pics){const t3=net.querySelector('[data-s="3"]');t3.outerHTML=`<div class="tile pic p3" data-s="3" aria-hidden="true"></div>`;
+      net.insertAdjacentHTML('beforeend',`<div class="tile pic p6" data-s="6" aria-hidden="true"></div>`)}
+  }
+  if(f.pics&&mob.matches)net.insertAdjacentHTML('beforeend',`<div class="tile pic p3" data-r="${list.length+2}" aria-hidden="true"></div><div class="tile pic p6" data-r="${list.length+3}" aria-hidden="true"></div>`);
+  net.style.setProperty('--pic',f.pics?`url("${f.pics}")`:'none');
+  tiles=[...net.children].filter(t=>t.classList.contains('tile'));
+  fitText();humLayout();
+  setTimeout(()=>{
+    net.scrollTop=0;
+    faceRect=faceEl.getBoundingClientRect();
+    for(const t of tiles){t.style.transition='none';t.style.transform=folded(t)}
+    net.classList.add('on');stage.classList.add('hide');
+    net.getBoundingClientRect();
+    setTiles(true);
+    // Once the grid is open, HUM grows into the full name.
+    clearTimeout(morphT);morphT=setTimeout(()=>morph(true),reduce?0:DUR+2*STEP+120);
+    setTimeout(()=>{if(focused===i&&!folding)net.classList.add('deep')},reduce?0:DUR+2*STEP+200);
+    if(f.orbit)setTimeout(()=>{if(focused===i&&!folding)orbitGo(1)},reduce?0:DUR+200);
+  },reduce?0:700);
+}
+function back(){
+  if(focused===null||folding)return;
+  if(net.classList.contains('car')){carClose();return}
+  if(opened){shrink();return}
+  folding=true;net.classList.remove('deep');untilt();
+  if(mob.matches&&net.scrollTop>0){net.scrollTo({top:0,behavior:reduce?'auto':'smooth'});setTimeout(()=>{folding=false;back()},reduce?0:400);return}
+  // The full name shrinks back to HUM first, then the boxes fold in behind it.
+  clearTimeout(morphT);const sec=net.querySelector('.sec.full');
+  const oW=net.classList.contains('orbit')?(orbitGo(0),reduce?0:450):0;
+  setTimeout(()=>{if(sec){morph(false);setTimeout(foldIn,reduce?0:620)}else foldIn()},oW);
+}
+function foldIn(){
+  setTiles(false);
+  setTimeout(()=>{
+    net.classList.remove('on','deep','orbit');stage.classList.remove('hide');
+    net.innerHTML='';tiles=[];faceRect=null;folding=false;focused=null;hover=false;
+    // Back to the resting tilt, and straight into the slow idle spin.
+    tx=BASE[0];ty=nearest(ry,BASE[1]);vx=vy=0;idle=91;
+  },DUR+2*STEP);
+}
+
+// ---------- WORK carousel ----------
+// Open: the cube turns to HUM, the HUM box slides from the centre to the upper left, the thumbnails unfold
+// one after another below it (to its right on phones), then the first project grows from its thumbnail into
+// the large square. Picking another thumbnail greys that thumbnail slightly and grows its image the same way.
+let carSel=-1,carSlide=0;
+// Picks white or ink text for the transparent info box from the brightness of slide 1's top-left corner.
+// Contrast check against the photo: keep the theme ink if it reads (ratio >= 4), else use white or dark grey, whichever reads better.
+const relL=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+const cr=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+function inkL(){const m=getComputedStyle(document.getElementById('themes')).color.match(/[\d.]+/g).map(Number);
+  const [r,g,b]=/color\(/.test(getComputedStyle(document.getElementById('themes')).color)?m.slice(0,3).map(x=>x*255):m;return .2126*relL(r)+.7152*relL(g)+.0722*relL(b)}
+// Contrast (Danny: text must stay legible on every photo). Each text element keeps the relative luminance of every
+// sampled pixel under it (el._px). retone() scores a colour by the share of those pixels it reaches a 3:1 contrast
+// against; the theme ink is kept if it scores 90%+, otherwise the best of ink, white and dark grey is used.
+const DKL=relL(0x40)*.2126+relL(0x39)*.7152+relL(0x36)*.0722;
+function retone(el){const px=el._px;if(!px)return;const ink=inkL();el.classList.remove('lt','dk');
+  // Light text on a darker pixel needs 4.5:1, dark text on a lighter one 3:1. The ratio formula underrates dark-on-mid-tone,
+  // and white on mid-tones looks weak.
+  const sc=c=>{let n=0;for(const v of px)if(cr(c,v)>=(c>v?4.5:3))n++;return n/px.length};
+  // On mid-tones, where both pass about equally, the theme ink wins (switch only for a clear gain of 10 points).
+  const si=sc(ink);if(si>=.9)return;const sw=sc(1),sd=sc(DKL);
+  if(Math.max(sw,sd)<=si+.1)return;el.classList.add(sw>=sd?'lt':'dk')}
+function retoneAll(){document.querySelectorAll('[data-l]').forEach(retone)}
+const pxCache=new Map();
+// Sample a rectangle of an image (fractions of its width / height) into a 24x24 grid of relative luminances.
+function samplePx(src,fx,fy,fw,fh,cb){const key=[src,fx,fy,fw,fh].map(v=>typeof v=='number'?v.toFixed(3):v).join('|');
+  if(pxCache.has(key)){cb(pxCache.get(key));return}
+  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');
+    x.drawImage(im,im.width*fx,im.height*fy,im.width*fw,im.height*fh,0,0,24,24);const d=x.getImageData(0,0,24,24).data,px=[];
+    for(let i=0;i<d.length;i+=4)px.push(.2126*relL(d[i])+.7152*relL(d[i+1])+.0722*relL(d[i+2]));
+    pxCache.set(key,px);cb(px)}catch(e){}};im.src=src}
+// Sample exactly what sits under an element's text: the union of its children's boxes (or its own box),
+// mapped onto the source image through the given geometry {x,y,w,h} (the image's rendered box on screen).
+function textRect(el){const rs=[...(el.children.length?el.children:[el])].map(c=>c.getBoundingClientRect()).filter(r=>r.width&&r.height);
+  if(!rs.length)return null;return {l:Math.min(...rs.map(r=>r.left)),t:Math.min(...rs.map(r=>r.top)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}}
+function toneUnder(el,src,g){const t=textRect(el);if(!t)return;const c=v=>Math.max(0,Math.min(1,v));
+  const fx=c((t.l-g.x)/g.w),fy=c((t.t-g.y)/g.h),fw=Math.max(.01,c((t.r-g.x)/g.w)-fx),fh=Math.max(.01,c((t.b-g.y)/g.h)-fy);
+  el._src=src;samplePx(src,fx,fy,fw,fh,px=>{if(el._src!==src)return;el._px=px;el.dataset.l='1';retone(el)})}
+// Info text over the big image (object-fit:cover of a 3:4 slide).
+function tone(box,src){const big=net.querySelector('.big');if(!big)return;const r=big.getBoundingClientRect(),A=4/3;
+  let w=r.width,h=r.width*A;if(h<r.height){h=r.height;w=h/A}
+  // Each line (name, location, tags) is checked on its own, so a line over a bright patch and one over a dark patch both read.
+  const g={x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};[...box.children].forEach(c=>{if(c.textContent)toneUnder(c,src,g)})}
+// Thumbnail numbers: the slide is drawn at 175% of the thumbnail's width, positioned by its crop (thumb).
+function thTone(){net.querySelectorAll('.th').forEach(b=>{const n=b.querySelector('.thn'),p=list[+b.dataset.k];if(!n||!p||b.hidden)return;
+  const r=b.getBoundingClientRect();if(!r.width)return;const [qx,qy]=(p.thumb||'50% 35%').split(/\s+/).map(v=>parseFloat(v)/100),w=r.width*1.75,h=w*4/3;
+  toneUnder(n,p.slides[0],{x:r.left+(r.width-w)*qx,y:r.top+(r.height-h)*qy,w,h})})}
+function carInfo(p){
+  const box=net.querySelector('.info');if(!box)return;
+  const set=()=>{box.querySelector('.in-name').textContent=p.name||'';box.querySelector('.in-loc').textContent=p.loc||'';box.querySelector('.in-year').textContent=p.year||'';box.querySelector('.in-tag').textContent=(p.tags||[]).join(' / ');box.classList.add('on');box.classList.remove('swap');tone(box,p.slides[carSlide]||p.slides[0])};
+  if(box.classList.contains('on')&&!reduce){box.classList.add('swap');setTimeout(set,220)}else set();
+}
+function carCount(){const c=net.querySelector('.big .cnt'),n=list[carSel].slides.length;if(c)c.textContent=n>1?`${carSlide+1} / ${n}`:'';net.querySelector('.big').classList.toggle('multi',n>1)}
+// Step through the selected project's slides (cross-fade).
+function carStep(d){
+  if(carSel<0)return;const p=list[carSel],n=p.slides.length;if(n<2)return;
+  carSlide=(carSlide+d+n)%n;carCount();
+  {const box=net.querySelector('.info');if(box)tone(box,p.slides[carSlide])}
+  const big=net.querySelector('.big'),img=new Image();img.alt=p.name+', image '+(carSlide+1)+' of '+n;img.src=p.slides[carSlide];
+  img.style.opacity='0';big.appendChild(img);img.getBoundingClientRect();
+  img.style.transition=reduce?'none':'opacity 380ms';img.style.opacity='1';
+  setTimeout(()=>{[...big.querySelectorAll('img')].forEach(i=>{if(i!==img)i.remove()})},reduce?0:400);
+}
+const humMarkup=name=>`<button class="secname hum" data-act="fold" aria-label="${name}. House Under Magic: back to the cube"><span class="stack" aria-hidden="true"><span class="w"><b><em class="ga">H</em><em class="gm">H</em></b><i>OUSE</i></span><span class="w"><b><em class="ga">U</em><em class="gm">U</em></b><i>NDER</i></span><span class="w"><b><em class="ga">M</em><em class="gm">M</em></b><i>AGIC</i></span></span></button>`;
+function chooseCarousel(f){
+  tx=-90;ty=nearest(ry,0);vx=vy=0;faceEl=cube.querySelector('.f.top');
+  list=f.items;carSel=-1;carF='ALL';
+  net.setAttribute('aria-label',f.name);net.classList.remove('hasbg','sparse','nonum','textface','wall','orbit');net.classList.add('car');net.style.setProperty('--bgimg','none');
+  net.innerHTML=`<div class="tile sec">${humMarkup(f.name)}</div>`
+    +`<div class="rail" role="listbox" aria-label="Projects">${list.map((p,k)=>`<button class="tile th" role="option" aria-selected="false" data-k="${k}" aria-label="${esc(p.name)}" style="background-image:url(&quot;${esc(encodeURI(p.slides[0]))}&quot;);--tp:${esc(p.thumb||'0% 0%')}">${p.num!=null?`<span class="thn">${esc(p.num)}</span>`:''}</button>`).join('')}</div>`
+    +`<div class="flt" role="group" aria-label="Filter projects by type">${FILTERS.map((f,i)=>`<button data-f="${f[0]}" aria-pressed="${i?'false':'true'}"${i?'':' class="on"'}>${f[0]}</button>`).join('')}</div>`
+    +`<div class="rbar" aria-hidden="true"><i></i></div>`
+    +`<div class="info" aria-live="polite"><span class="in-name"></span><span class="in-loc"></span><span class="in-year"></span><span class="in-tag"></span></div>`
+    +`<div class="big" aria-live="polite"><span class="cnt"></span><button class="nav prev" aria-label="Previous image"></button><button class="nav next" aria-label="Next image"></button></div>`;
+  tiles=[];humLayout();
+  net.querySelector('.rail').addEventListener('scroll',railBar,{passive:true});setTimeout(railBar,50);
+  const sec=net.querySelector('.sec'),ths=[...net.querySelectorAll('.th')],big=net.querySelector('.big');
+  setTimeout(()=>{
+    faceRect=faceEl.getBoundingClientRect();
+    sec.style.transition='none';sec.style.transform=fromRect(sec,faceRect);
+    ths.forEach(t=>{t.style.transition='none';t.style.transform=hinge();t.style.opacity='0'});
+    big.style.visibility='hidden';
+    net.classList.add('on');stage.classList.add('hide');net.getBoundingClientRect();
+    // 1. HUM slides to the corner.
+    sec.style.transition=reduce?'none':`transform ${DUR}ms cubic-bezier(.3,.7,.2,1)`;sec.style.transform='none';
+    // 2. Thumbnails unfold in turn (only the ones in view are staggered).
+    ths.forEach((t,k)=>{const d=DUR*.8+Math.min(k,6)*110;t.style.transition=reduce?'none':`transform 420ms cubic-bezier(.3,.7,.2,1) ${d}ms,opacity 120ms ${d}ms`;t.style.transform='none';t.style.opacity='1'});
+    // 3. First project grows out; 4. HUM becomes HOUSE UNDER MAGIC.
+    setTimeout(()=>{carPick(0);setTimeout(()=>{['.sec','.rail','.rbar'].forEach(q=>{const e=net.querySelector(q);if(e)e.style.transition=''});net.classList.add('deep')},500);setTimeout(thTone,1600)},reduce?0:DUR*.8+Math.min(ths.length,6)*110+380);
+    clearTimeout(morphT);morphT=setTimeout(()=>morph(true),reduce?0:DUR+260);
+  },reduce?0:700);
+}
+// Folded thumbnail: hinged on the edge it unfolds from (top on desktop, left on phones).
+const hinge=()=>mob.matches?'rotateY(90deg)':'rotateX(-90deg)';
+function fromRect(el,r){
+  const b=el.getBoundingClientRect();
+  return `translate(${r.left+r.width/2-(b.left+b.width/2)}px,${r.top+r.height/2-(b.top+b.height/2)}px) scale(${r.width/b.width},${r.height/b.height})`;
+}
+// Type filter (Danny, 2026-12-25): ALL / SOUND / DESIGN / BUILD, matched against each project's folder tags.
+// DESIGN also matches Interior. Hidden projects drop out of the rail; the first match is selected.
+const FILTERS=[['ALL',null],['SOUND',/sound|audio|acoustic/i],['DESIGN',/design|interior/i],['BUILD',/build/i]];
+let carF='ALL';
+const carMatch=p=>{const re=(FILTERS.find(f=>f[0]===carF)||[])[1];return !re||(p.tags||[]).some(t=>re.test(t))};
+// ---------- PARTNERS orbit ----------
+// Two rings: inner = first half of the list, outer = the rest, turning opposite ways (60s / 90s a lap).
+// Each ring lies on a tilted plane, so items swing in front of and behind the HUM box. Hovering pauses it.
+let orbK=0,orbT=0,orbA=0,orbPause=false,orbLast=0;
+function orbitGo(on){orbT=on?1:0}
+net.addEventListener('pointerover',e=>{orbPause=!!e.target.closest('.orb-i')});
+(function orbitTick(now){requestAnimationFrame(orbitTick);
+  const dt=Math.min(.05,(now-(orbLast||now))/1000);orbLast=now;
+  if(!net.classList.contains('orbit'))return;
+  orbK+=(orbT-orbK)*(reduce?1:Math.min(1,dt*(orbT?2.6:6)));
+  if(!orbPause&&!reduce)orbA+=dt;
+  const its=net.querySelectorAll('.orb-i');if(!its.length)return;
+  const sec=net.querySelector('.sec'),t=sec?sec.offsetWidth:200,W=innerWidth,H=innerHeight,ph=mob.matches;
+  const nIn=Math.ceil(its.length/2),rings=[{n:nIn,R:Math.min(t*1.25,W*(ph?.24:.36)),sp:2*Math.PI/60},{n:its.length-nIn,R:Math.min(t*2.05,W*(ph?.3:.42)),sp:-2*Math.PI/90}];
+  const tilt=ph?1.1:.34,P=1500;
+  its.forEach((el,k)=>{const r=k<nIn?rings[0]:rings[1],j=k<nIn?k:k-nIn,a=orbA*r.sp+j*2*Math.PI/r.n+(k<nIn?0:Math.PI/r.n);
+    const R=r.R*orbK,x=R*Math.sin(a),z=R*Math.cos(a),y=ph?Math.cos(a)*(k<nIn?.17:.3)*H*orbK:z*tilt;
+    const sc=P/(P-z),front=z>0;
+    el.style.transform=`translate(-50%,-50%) translate(${(x*sc).toFixed(1)}px,${(y*sc).toFixed(1)}px) scale(${(sc*(.75+.25*orbK)).toFixed(3)})`;
+    el.style.opacity=(orbK*(front?1:.45+.4*(1+z/R||0)/2)).toFixed(3);el.style.zIndex=front?3:1;
+    el.style.pointerEvents=orbK>.5?'auto':'none'});
+})(0);
+let tpx=.5,tpy=.5,tcx=0,tcy=0,tiltOn=false;
+// DEPTH variations: the 3D button cycles OPEN > BOX > CORNER > TILT > OFF (?depth= picks one; 0 = off).
+const depthBtn=document.getElementById('depthbtn');
+function setDepth(m){MODE=MODES.includes(m)?m:'tilt';const de=document.documentElement;
+  de.classList.toggle('depth',MODE!=='off');de.dataset.depth=MODE;depthBtn.textContent=MODE==='off'?'3D OFF':MODE==='tilt'?'3D':'3D · '+MODE.toUpperCase();
+  if(tiles.length&&!folding)for(const t of tiles){t.style.transition=reduce?'none':'transform 800ms cubic-bezier(.3,.7,.2,1),box-shadow .6s';t.style.transform=rest(t)}
+  if(MODE!=='tilt')untilt();
+  if(net.classList.contains('car'))setTimeout(thTone,1100)}
+{const q=new URLSearchParams(location.search).get('depth');setDepth(q==='0'?'off':q||'tilt')}
+// The button now just switches 3D (TILT) on and off; ?depth=open|box|corner still shows the other variations.
+depthBtn.addEventListener('click',()=>setDepth(MODE==='off'?'tilt':'off'));
+// TILT: once a sub page is open (#net.deep), the whole page leans toward the pointer (max ~7deg), easing back to a slight rest tilt.
+addEventListener('pointermove',e=>{tpx=e.clientX/innerWidth;tpy=e.clientY/innerHeight},{passive:true});
+function untilt(){if(!tiltOn)return;tiltOn=false;net.style.transition=reduce?'none':'transform .5s cubic-bezier(.3,.7,.2,1)';net.style.transform=''}
+(function tiltLoop(){requestAnimationFrame(tiltLoop);
+  if(MODE!=='tilt'||reduce||!net.classList.contains('deep')||folding){if(tiltOn)untilt();return}
+  if(!tiltOn){tiltOn=true;net.style.transition='none';tcx=tcy=0}
+  const gx=(tpy-.5)*-8+2,gy=(tpx-.5)*10;tcx+=(gx-tcx)*.05;tcy+=(gy-tcy)*.05;
+  net.style.transform=`perspective(1800px) rotateX(${tcx.toFixed(3)}deg) rotateY(${tcy.toFixed(3)}deg)`})();
+addEventListener('resize',()=>{if(net.classList.contains('car')&&carSel>=0){clearTimeout(railBar.t);railBar.t=setTimeout(()=>{thTone();const b=net.querySelector('.info');if(b)tone(b,list[carSel].slides[carSlide])},200)}});
+function railBar(){const r=net.querySelector('.rail'),b=net.querySelector('.rbar');if(!r||!b)return;const H=r.clientHeight,S=r.scrollHeight,over=S>H+2;b.classList.toggle('on',over);if(!over)return;
+  const h=H/S,bh=b.clientHeight;b.style.setProperty('--h',h*100+'%');b.style.setProperty('--y',(r.scrollTop/(S-H))*(1-h)*bh+'px')}
+function carVis(){return list.map((p,k)=>carMatch(p)?k:-1).filter(k=>k>=0)}
+function carFilter(f){
+  if(f===carF)return;carF=f;
+  net.querySelectorAll('.flt button').forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const vs=carVis(),ths=[...net.querySelectorAll('.th')];
+  ths.forEach((t,k)=>{const show=vs.includes(k);if(show===!t.hidden)return;
+    if(show){t.hidden=false;t.style.transition='none';t.style.opacity='0';t.getBoundingClientRect();t.style.transition=reduce?'none':'opacity 300ms';t.style.opacity='1'}
+    else t.hidden=true});
+  net.querySelector('.rail').scrollTo({top:0,left:0});setTimeout(()=>{railBar();thTone()},30);
+  const empty=!vs.length;net.querySelector('.big').classList.toggle('none',empty);
+  if(empty){carSel=-1;ths.forEach(t=>t.classList.remove('sel'));const i=net.querySelector('.info');if(i)i.classList.remove('on');return}
+  if(!vs.includes(carSel))carPick(vs[0]);
+}
+function carPick(k){
+  const ths=[...net.querySelectorAll('.th')];if(!ths[k]||k===carSel)return;
+  const big=net.querySelector('.big'),p=list[k],th=ths[k];
+  ths.forEach((t,j)=>{t.classList.toggle('sel',j===k);t.setAttribute('aria-selected',j===k)});
+  th.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'});
+  carSel=k;
+  // A copy of the image grows from the thumbnail into the large square, then replaces it.
+  carSlide=0;carCount();carInfo(p);
+  const img=new Image();img.alt=p.name+', image 1 of '+p.slides.length;img.src=p.slides[0];img.className='grow';
+  big.appendChild(img);big.style.visibility='visible';
+  const r=th.getBoundingClientRect();
+  img.style.transition='none';img.style.transform=fromRect(img,r);img.style.opacity='.4';
+  img.getBoundingClientRect();
+  img.style.transition=reduce?'none':'transform 560ms cubic-bezier(.3,.7,.2,1),opacity 300ms';img.style.transform='none';img.style.opacity='1';
+  setTimeout(()=>{[...big.querySelectorAll('img')].forEach(i=>{if(i!==img)i.remove()})},reduce?0:600);
+}
+// Phones: swipe the large image sideways for the next / previous slide.
+let swX=null;
+net.addEventListener('pointerdown',e=>{if(e.target.closest('.big'))swX=e.clientX});
+net.addEventListener('pointerup',e=>{if(swX!==null&&Math.abs(e.clientX-swX)>40){carStep(e.clientX<swX?1:-1);swS=1}swX=null});
+let swS=0;
+function carClose(){
+  folding=true;clearTimeout(morphT);
+  const wasDeep=net.classList.contains('deep')&&MODE!=='off';untilt();net.classList.remove('deep');net.classList.add('flat');
+  const sec=net.querySelector('.sec'),ths=[...net.querySelectorAll('.th')],big=net.querySelector('.big'),img=big.querySelector('img:last-child');
+  if(sec.classList.contains('full'))morph(false);
+  const W=reduce?0:(wasDeep?900:560);
+  setTimeout(()=>{
+    // Image shrinks back into its thumbnail, thumbnails fold up, HUM returns to the centre, cube comes back.
+    if(img&&ths[carSel]){img.style.transition=reduce?'none':'transform 450ms cubic-bezier(.5,0,.6,1),opacity 450ms';img.style.transform=fromRect(img,ths[carSel].getBoundingClientRect());img.style.opacity='0'}
+    big.style.transition=reduce?'none':'opacity 250ms 300ms';big.style.opacity='0';
+    const info=net.querySelector('.info');if(info)info.classList.remove('on');
+    const flt=net.querySelector('.flt');if(flt){flt.style.transition='opacity 200ms';flt.style.opacity='0'}
+    const rb=net.querySelector('.rbar');if(rb)rb.classList.remove('on');
+    const n=Math.min(ths.length,7);
+    ths.forEach((t,k)=>{const d=300+Math.max(0,n-1-k)*80;t.style.transition=reduce?'none':`transform 360ms cubic-bezier(.5,0,.6,1) ${d}ms,opacity 120ms ${d+240}ms`;t.style.transform=hinge();t.style.opacity='0'});
+    const s0=300+n*80+200;
+    sec.style.transition=reduce?'none':`transform ${DUR}ms cubic-bezier(.3,.7,.2,1) ${s0}ms`;sec.style.transform=fromRect(sec,faceRect||cube.getBoundingClientRect());
+    setTimeout(()=>{
+      net.classList.remove('on','car','deep','flat');stage.classList.remove('hide');
+      net.innerHTML='';tiles=[];faceRect=null;folding=false;focused=null;hover=false;carSel=-1;
+      tx=BASE[0];ty=nearest(ry,BASE[1]);vx=vy=0;idle=91;
+    },reduce?0:s0+DUR);
+  },W);
+}
+// A sub-item tile grows to fill the screen; its label stays the same size.
+function place(r){Object.assign(full.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
+function grow(t){
+  opened=t;full.innerHTML=t.style.backgroundImage?'':`<span class="cell big">${t.innerHTML}</span>`;
+  full.style.background=t.style.backgroundImage?t.style.backgroundImage+' center/cover #111':'';
+  place(t.getBoundingClientRect());full.classList.add('on');
+  full.getBoundingClientRect();
+  place({left:0,top:0,width:innerWidth,height:innerHeight});
+  if(t.dataset.p)setTimeout(()=>openProject(t.dataset.p),reduce?0:600);
+}
+function shrink(){
+  if(projOn)closeProject();
+  place(opened.getBoundingClientRect());
+  const t=opened;opened=null;
+  setTimeout(()=>{full.classList.remove('on');t.focus({preventScroll:true})},reduce?0:600);
+}
+// Tile content. Projects with a cover photo get an image tile; others a plain labelled tile.
+function fill(t,it,n){
+  t.className='tile';t.removeAttribute('data-p');t.removeAttribute('data-href');t.removeAttribute('data-info');t.removeAttribute('data-ext');t.removeAttribute('data-reveal');t.removeAttribute('aria-expanded');t.style.backgroundImage='';t.disabled=false;
+  if(it==null){t.classList.add('blank');t.disabled=true;t.innerHTML='';return}
+  t.classList.add('cell');
+  if(typeof it==='string'){t.innerHTML=cell(n,it);t.setAttribute('aria-label',it);return}
+  if(it.info){t.dataset.info='1';t.classList.add('info');t.setAttribute('aria-label',it.name);t.innerHTML=cell(n,it.name);return}
+  // Reveal: the note stays hidden until the box is clicked (clicking again hides it).
+  if(it.reveal){t.dataset.reveal='1';t.setAttribute('aria-expanded','false');t.setAttribute('aria-label',it.name);t.innerHTML=cell(n,it.name,'',it.note);return}
+  if(it.href){t.dataset.href=it.href;if(it.ext)t.dataset.ext='1';t.setAttribute('aria-label',it.name+(it.note?': '+it.note:''));t.innerHTML=cell(n,it.name,'',it.note);return}
+  t.dataset.p=it.id;t.setAttribute('aria-label',it.name);
+  if(it.cover){t.classList.add('img');t.style.backgroundImage=`url("${encodeURI(it.cover)}")`}
+  t.innerHTML=cell(n,it.name,yearOf(it.date),it.short);
+}
+// ABOUT text box (same size as the ABOUT box, directly below it): the sentence is sized
+// automatically to the largest type that still fits the box, leaving room for the footer line.
+function fitText(){
+  const el=net.querySelector('.txt .lead');if(!el)return;
+  const box=el.parentElement,cs=getComputedStyle(box),foot=box.querySelector('.foot');
+  const w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  // Footer line: one line, sized to span the box width exactly.
+  if(foot){foot.style.whiteSpace='nowrap';foot.style.fontSize='100px';
+  foot.style.fontSize=(100*w/foot.scrollWidth*.995)+'px';}
+  if(mob.matches){el.style.fontSize='';return}
+  const h=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(foot?foot.offsetHeight*2:0);
+  let lo=8,hi=80;
+  for(let k=0;k<14;k++){const m=(lo+hi)/2;el.style.fontSize=m+'px';(el.scrollHeight<=h&&el.scrollWidth<=w)?lo=m:hi=m}
+  el.style.fontSize=Math.max(12,Math.min(lo*.62,15))+'px'; // a little under the max, for breathing room and legibility
+}
+addEventListener('resize',()=>{faceRect=null;if(net.classList.contains('on')){fitText();humLayout()}});
+document.fonts&&document.fonts.ready.then(()=>{if(net.classList.contains('on')){fitText();humLayout()}});
+// Desktop shows 8 items around the centre. More than 8 = pages; the outer tiles flip to the next set.
+let ORDER=[0,1,2,3,5,6,7,8],PER=8,boxed=false;const BOX=[0,1,2,3,5,6,7,8];
+function fillPage(){
+  ORDER.forEach((s,k)=>{const el=net.querySelector(`[data-s="${s}"]`);if(boxed){const b=BOX.indexOf(s);fill(el,list[b],b+1)}else fill(el,list[page*PER+k],page*PER+k+1)});
+  const pg=$('pg');if(pg)pg.textContent=`${page+1} / ${pages}`;
+}
+let turning=false;
+function turn(d){
+  // Outer tiles' contents fade out (the black grid lines stay), swap to the next 8, then fade back in.
+  if(turning||pages<2)return;turning=true;
+  page=(page+d+pages)%pages;
+  const outer=tiles.filter(t=>!t.classList.contains('sec')&&!t.classList.contains('txt')),f=reduce?0:260;
+  outer.forEach(t=>t.classList.add('fading'));
+  setTimeout(()=>{
+    fillPage();
+    outer.forEach(t=>t.classList.add('fading'));
+    net.getBoundingClientRect();
+    outer.forEach(t=>t.classList.remove('fading'));
+    setTimeout(()=>turning=false,f);
+  },f);
+}
+net.addEventListener('click',e=>{
+  if(folding)return;
+  const act=e.target.closest('[data-act]');
+  if(act){const a=act.dataset.act;if(a==='fold')back();else turn(a==='next'?1:-1);return}
+  const fb=e.target.closest('.flt button');if(fb){carFilter(fb.dataset.f);return}
+  const th=e.target.closest('.th');if(th){carPick(+th.dataset.k);return}
+  const nv=e.target.closest('.big .nav');if(nv){if(swS){swS=0;return}carStep(nv.classList.contains('next')?1:-1);return}
+  const t=e.target.closest('.tile');if(!t||t.classList.contains('sec')||t.classList.contains('txt')||t.disabled)return;
+  if(t.dataset.info)return;
+  if(t.dataset.reveal){const o=t.classList.toggle('shown');t.setAttribute('aria-expanded',o);return}
+  if(t.dataset.href){t.dataset.ext?open(t.dataset.href,'_blank','noopener'):open(t.dataset.href,'_top');return}
+  grow(t);
+});
+full.addEventListener('click',()=>{if(opened&&!projOn)shrink()});
+
+// Project view: a large cube of the project's photos that spins on drag, with its own state.
+const pcube=$('pcube'),pstage=$('pstage'),proj=$('proj');
+let projOn=false,P={rx:-18,ry:-28,tx:-18,ty:-28,vx:0,vy:0,drag:false,last:null,idle:0};
+function openProject(id){
+  const d=PROJECTS.find(x=>x.id===id);if(!d)return;
+  const K=['front','right','back','left','top','bottom'];
+  pcube.innerHTML=K.map((k,n)=>d.photos.length
+    ?`<div class="${k}" style="background-image:url(&quot;${esc(encodeURI(d.photos[n%d.photos.length]))}&quot;)"></div>`
+    :`<div class="${k} nophoto">${n<4?esc(d.name):''}</div>`).join('');
+  $('pi-name').textContent=d.name;$('pi-loc').textContent=d.loc;$('pi-date').textContent=d.date||'To come';$('pi-scope').textContent=d.scope||'To come';$('pi-desc').textContent=d.desc;
+  Object.assign(P,{rx:-18,ry:-118,tx:-18,ty:-28,vx:0,vy:0,idle:0});
+  proj.scrollTop=0;projOn=true;proj.classList.add('on');
+}
+function closeProject(){projOn=false;proj.classList.remove('on')}
+pstage.addEventListener('pointerdown',e=>{if(!e.target.closest('#pcube'))return;P.drag=true;P.moved=0;P.last=[e.clientX,e.clientY];P.vx=P.vy=0;pstage.classList.add('drag')});
+addEventListener('pointermove',e=>{
+  if(!P.drag)return;
+  const dx=e.clientX-P.last[0],dy=e.clientY-P.last[1];P.last=[e.clientX,e.clientY];P.moved+=Math.abs(dx)+Math.abs(dy);
+  P.ty+=dx*.4;P.tx=Math.max(-90,Math.min(90,P.tx-dy*.4));P.vy=dx*.4;P.vx=-dy*.4;P.idle=0;
+});
+addEventListener('pointerup',()=>{P.drag=false;pstage.classList.remove('drag')});
+proj.addEventListener('click',e=>{if(!e.target.closest('#pcube,#pinfo')&&!(P.moved>8))shrink();P.moved=0});
+function tickProject(){
+  if(!P.drag){P.ty+=P.vy;P.tx+=P.vx;P.vy*=.94;P.vx*=.94;if(Math.abs(P.vy)<.05&&!reduce){P.idle++;if(P.idle>60)P.ty+=.15}}
+  const k=reduce?1:.08;P.rx+=(P.tx-P.rx)*k;P.ry+=(P.ty-P.ry)*k;
+  pcube.style.transform=`rotateX(${P.rx}deg) rotateY(${P.ry}deg)`;
+}
+cube.addEventListener('click',e=>{
+  const a=e.target.closest('.f');if(!a)return;
+  e.preventDefault();
+  if(a.classList.contains('logo')){moved=0;return}
+  if(moved>8){moved=0;return}
+  if(focused===null)choose(+a.dataset.i);
+});
+cube.addEventListener('focusin',e=>{
+  const a=e.target.closest('a.f');if(!a||focused!==null)return;
+  const f=faces[+a.dataset.i];tx=f.r[0];ty=nearest(ry,f.r[1]);
+});
+addEventListener('resize',()=>{if(opened)place({left:0,top:0,width:innerWidth,height:innerHeight})});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&focused!==null)back();
+  if(focused!==null&&!opened&&tiles.length&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))turn(e.key==='ArrowRight'?1:-1);
+  if(focused!==null&&net.classList.contains('car')&&carSel>=0&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){
+    e.preventDefault();const v=/Up|Down/.test(e.key),f=/Down|Right/.test(e.key)?1:-1;
+    // Desktop: up/down = project, left/right = slides. Phones (rail runs sideways): the reverse.
+    if(v!==mob.matches){const vs=carVis(),i=vs.indexOf(carSel);carPick(vs[Math.max(0,Math.min(vs.length-1,i+f))])}else carStep(f);
+  }
+});
+
+function tick(){
+  if(mode==='drag'&&!dragging&&focused===null&&!gyro){
+    ty+=vy;tx+=vx;vy*=.94;vx*=.94;
+    if(Math.abs(vy)<.05&&!reduce&&!hover){idle++;if(idle>90)ty+=.12}
+  }
+  const k=reduce?1:.08;
+  rx+=(tx-rx)*k;ry+=(ty-ry)*k;
+  cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;
+  if(projOn)tickProject();
+  requestAnimationFrame(tick);
+}
+tick();
+}
+</script>
+</body>
+</html>
