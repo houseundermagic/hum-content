@@ -219,14 +219,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* Colour themes (Danny, 2026-12-25). Switch with ?theme=1|2|3 or the buttons bottom left. */
 /* Colour picker (Danny, 2026-12-25): 3x3 matrix. Columns = line/text colour, rows = background,
    each from dark grey #403936, soft white #F9F6EE, yellow #F6D66B. Same colour twice nudges the lines for a subtle contrast. */
-#themes{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:10px;font:400 11px/1 'Roboto Mono',monospace;letter-spacing:.08em;color:var(--ink)}
+#themes{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:10px;font:400 11px/1 'Roboto Mono',monospace;letter-spacing:.08em;color:var(--ink)}
 #themes .mx{display:grid;grid-template-columns:repeat(3,26px);grid-auto-rows:26px;gap:5px}
 #themes .mx button{position:relative;padding:0;border:1.5px solid var(--ink);background:var(--cb);cursor:pointer}
 #themes .mx button[aria-pressed="true"]{outline:1.5px solid var(--ink);outline-offset:2px}
 #themes .side{display:flex;align-items:center;gap:18px}
 #themes .side button{height:28px;padding:0 8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 #themes .side button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-#themes .build{font-size:9px;letter-spacing:.14em;opacity:.8}
+#themes .build{font-size:9px;letter-spacing:.14em;opacity:.8;white-space:nowrap}
+@media (max-width:640px){#themes .side{gap:12px}#themes .build{font-size:min(9px,1.85vw)}}
 /* picker and build line show on the main cube only */
 #themes{transition:opacity .3s,visibility .3s}
 body:has(#net.on) #themes{opacity:0;visibility:hidden}
@@ -299,7 +300,9 @@ html.noshift .f::before,html.noshift #net .tile.sec::before,html.noshift #net .t
 html.noshift .f::after{display:none}
 /* Phones and tablets (Danny, 2026-12-26): the live warp filter made the colour wash lag, so touch screens get the
    same drifting gradient and scan lines without the warp and grain. */
-@media (pointer:coarse){.f::before,#net .tile.sec::before{filter:none;-webkit-mask:none;mask:none;clip-path:none;inset:0;opacity:.4}}
+@media (pointer:coarse){.f::before,#net .tile.sec::before{filter:none;-webkit-mask:none;mask:none;clip-path:none;inset:0;opacity:.4}
+  /* The warp and grain are baked once into a bitmap (bakeWash below), which then only drifts: same look, no per-frame filter. */
+  html.baked .f::before,html.baked #net .tile.sec::before{background:var(--washimg) 0 0/400% 400%;opacity:.55}}
 #net.textface{grid-template-columns:repeat(2,var(--t))}
 /* PARTNERS orbit: the HUM box alone in the middle; partner names / logos ride two tilted rings around it.
    Items behind the box sit under it and fade; JS (orbitTick) sets each item's position, scale and depth. */
@@ -362,14 +365,39 @@ html.noshift .f::after{display:none}
     root.style.colorScheme=lum(C[b][1])<.5?'dark':'light';root.classList.toggle('noshift',i===2&&b===0);
     // Paint the phone's status-bar and toolbar areas in the page colour, here and on the Squarespace page that frames the site.
     {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=C[b][1];
-     document.documentElement.style.background=C[b][1];if(parent!==window)parent.postMessage({hum:'bg',bg:C[b][1]},'*')}   // as in Danny's examples: yellow-on-grey is a plain line cube, the other two keep the colour wash
+     if(parent!==window)parent.postMessage({hum:'bg',bg:C[b][1]},'*')}   // as in Danny's examples: yellow-on-grey is a plain line cube, the other two keep the colour wash
 mx.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i&&+x.dataset.b===b));if(window.retoneAll)retoneAll()};
   const q=new URLSearchParams(location.search);set(+(q.get('ink')??0)%3,+(q.get('bg')??2)%3);   // default: dark grey on yellow
   mx.addEventListener('click',e=>{const x=e.target.closest('button');if(x)set(+x.dataset.i,+x.dataset.b)});})();
 // Scan-line background is the chosen look (Danny, 2026-12-25): always on.
 document.documentElement.classList.add('bgon');
 // Touch screens don't use the warp filter, so stop its animation too.
-if(matchMedia('(pointer:coarse)').matches)document.querySelectorAll('#warp animate').forEach(x=>x.remove());
+if(matchMedia('(pointer:coarse)').matches){document.querySelectorAll('#warp animate').forEach(x=>x.remove());bakeWash()}
+// Draws the colour-wash gradient once, warped by smooth noise and broken up with grain, as a bitmap for touch screens.
+function bakeWash(){try{
+  const W=720,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const a=125*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),L=Math.abs(W*dx)+Math.abs(H*dy);
+  const g=x.createLinearGradient(W/2-dx*L/2,H/2-dy*L/2,W/2+dx*L/2,H/2+dy*L/2);
+  ['#00A0D7','#E11E78','#FCB040','#FFE24A','#3FB8AF','#00A0D7'].forEach((col,i)=>g.addColorStop(i/5,col));
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const src=x.getImageData(0,0,W,H).data,out=x.createImageData(W,H),o=out.data;
+  // smooth value noise on a coarse lattice, stretched like the SVG warp (finer vertically)
+  const R=(i,j,k)=>{const n=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
+  const sm=t=>t*t*(3-2*t);
+  const noise=(u,v,k)=>{const i=Math.floor(u),j=Math.floor(v),fu=sm(u-i),fv=sm(v-j);
+    return (R(i,j,k)*(1-fu)+R(i+1,j,k)*fu)*(1-fv)+(R(i,j+1,k)*(1-fu)+R(i+1,j+1,k)*fu)*fv};
+  const S=44;
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){
+    const u=X/90,v=y/26;
+    const ox=(noise(u,v,1)+.5*noise(u*2,v*2,3)-.75)*S,oy=(noise(u,v,2)+.5*noise(u*2,v*2,4)-.75)*S;
+    const sx=Math.min(W-1,Math.max(0,X+ox|0)),sy=Math.min(H-1,Math.max(0,y+oy|0)),si=(sy*W+sx)*4,di=(y*W+X)*4;
+    o[di]=src[si];o[di+1]=src[si+1];o[di+2]=src[si+2];
+    const gr=Math.random();o[di+3]=gr>.72?255:178;   // grain: speckles at full strength over a 70% base
+  }
+  x.putImageData(out,0,0);
+  c.toBlob(bl=>{if(!bl)return;document.documentElement.style.setProperty('--washimg',`url(${URL.createObjectURL(bl)})`);
+    document.documentElement.classList.add('baked')},'image/png');
+}catch(e){}}
 
 
 
@@ -994,7 +1022,7 @@ net.addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||t.classList.contains('sec')||t.classList.contains('txt')||t.disabled)return;
   if(t.dataset.info)return;
   if(t.dataset.reveal){const o=t.classList.toggle('shown');t.setAttribute('aria-expanded',o);return}
-  if(t.dataset.href){t.dataset.ext?open(t.dataset.href,'_blank','noopener'):open(t.dataset.href,'_top');return}
+  if(t.dataset.href){t.dataset.ext?open(t.dataset.href,'_blank','noopener'):location.href=t.dataset.href;return}
   grow(t);
 });
 full.addEventListener('click',()=>{if(opened&&!projOn)shrink()});
