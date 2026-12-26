@@ -337,6 +337,21 @@ html.noshift .f::after{display:none}
 #net.textface .tile.sec{grid-column:1;grid-row:1}
 /* Phones (Danny, 2026-12-26): ABOUT sits in the middle of the screen, the HUM box centred with the text below it. */
 @media (max-width:640px){#net.textface{grid-template-columns:repeat(2,var(--t));place-content:center}#net.textface .tile.sec{grid-column:1/-1;grid-row:1;justify-self:center;width:var(--t)}#net.textface .tile.txt{grid-column:1/-1;grid-row:2;text-align:center}}
+
+/* TYPE TEST (Danny, 2026-12-26): Acumin Variable Concept, on with ?type=acumin or window.HUM_TYPE='acumin'.
+   Numbers and description lines in Bold (descriptions smaller, all caps); cube menus and project titles in Regular,
+   in their own case. Everything else is unchanged. The real font needs an Adobe Fonts web project (?kit=<id> or
+   window.HUM_TYPEKIT); without it, Archivo stands in so the layout can be judged. */
+html.acu{--acu:"acumin-variable","Acumin Variable Concept","Acumin Pro",Archivo,sans-serif}
+html.acu .f strong{font-family:var(--acu);font-weight:400;font-size:calc(var(--s)*.105);letter-spacing:0;text-transform:none}
+html.acu #net.car .in-name{font-family:var(--acu);font-weight:400;font-size:calc(var(--b)*.1);text-transform:none;letter-spacing:0}
+html.acu #net.car .in-loc,html.acu #net.car .in-tag,html.acu #net.car .in-year{font-family:var(--acu);font-weight:700;font-size:max(9px,calc(var(--b)*.05));letter-spacing:.04em;text-transform:uppercase}
+html.acu .txt .lead{font-family:var(--acu);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:max(12px,calc(var(--t)*.046))}
+html.acu #net.car .th .thn{font-family:var(--acu);font-weight:700;letter-spacing:0}
+html.acu #net.nonum .tile .nm{font-family:var(--acu);font-weight:400;letter-spacing:0;font-size:max(14px,calc(var(--u,var(--t))*.08))}
+html.acu #net.nonum .tile .nt{font-family:var(--acu);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(10px,calc(var(--u,var(--t))*.05))}
+html.acu #net .tile[data-reveal].shown .nt{letter-spacing:.04em}
+html.acu #net.car .big .cnt{font-family:var(--acu);font-weight:700;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -386,6 +401,12 @@ mx.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.datase
   mx.addEventListener('click',e=>{const x=e.target.closest('button');if(x)set(+x.dataset.i,+x.dataset.b)});})();
 // Scan-line background is the chosen look (Danny, 2026-12-25): always on.
 document.documentElement.classList.add('bgon');
+// Type test switch (see html.acu in the styles).
+// Acumin type is the default (Danny, 2026-12-26); ?type=mono shows the previous all-mono type.
+const TYPE_ACU=(new URLSearchParams(location.search).get('type')||window.HUM_TYPE||'acumin')==='acumin';
+if(TYPE_ACU){document.documentElement.classList.add('acu');
+  const kit=new URLSearchParams(location.search).get('kit')||window.HUM_TYPEKIT;
+  if(kit&&/^[a-z0-9]+$/i.test(kit)){const l=document.createElement('link');l.rel='stylesheet';l.href=`https://use.typekit.net/${kit}.css`;document.head.appendChild(l)}}
 // Touch screens don't use the warp filter, so stop its animation too.
 if(matchMedia('(pointer:coarse)').matches){document.querySelectorAll('#warp animate').forEach(x=>x.remove());bakeWash()}
 // Draws the colour-wash gradient once, warped by smooth noise and broken up with grain, as a bitmap for touch screens.
@@ -573,13 +594,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // Periodic-table-style cell (layout only): number top left, year top right, name in the middle, small note below.
 const yearOf=d=>{const m=String(d||'').match(/\d{4}/);return m?m[0]:''};
 function cell(n,name,tr,note){
-  return `<span class="num">${esc(n)}</span>${tr?`<span class="tr">${esc(tr)}</span>`:''}<span class="nm">${esc(name)}</span>${note?`<span class="nt">${esc(note)}</span>`:''}`;
+  return `<span class="num">${esc(n)}</span>${tr?`<span class="tr">${esc(tr)}</span>`:''}<span class="nm">${esc(TYPE_ACU&&name===name.toUpperCase()?name.charAt(0)+name.slice(1).toLowerCase():name)}</span>${note?`<span class="nt">${esc(note)}</span>`:''}`;
 }
 const $=id=>document.getElementById(id);
 const cube=$('cube'),stage=$('stage'),msg=$('msg'),full=$('full'),net=$('net');
 cube.innerHTML=faces.map((f,i)=>f.logo
   ?`<div class="f ${f.k} logo" aria-hidden="true"><span class="tag"><em>${f.name}</em></span></div>`
-  :`<a class="f ${f.k}" href="${f.href}" data-i="${i}"><span class="tag"><strong>${f.name}</strong></span></a>`).join('');
+  :`<a class="f ${f.k}" href="${f.href}" data-i="${i}"><span class="tag"><strong>${TYPE_ACU?f.name.charAt(0)+f.name.slice(1).toLowerCase():f.name}</strong></span></a>`).join('');
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch=matchMedia('(pointer: coarse)').matches;
